@@ -436,6 +436,59 @@ STRINGS = {
     "tab_data":             {"es": "📋 Datos",                          "en": "📋 Data"},
     "tab_realign":          {"es": "🔄 Realineamiento",                 "en": "🔄 Realignment"},
     # Realignment tab
+    "realign_view":         {"es": "Comparación",                        "en": "Comparison"},
+    "realign_view_r1":      {"es": "1ª vuelta: bloques ideológicos",     "en": "First round: ideological blocs"},
+    "realign_view_r2":      {"es": "2ª vuelta: Fujimori vs. izquierda",  "en": "Runoff: Fujimori vs. the left"},
+    "shift_title":          {"es": "### Segunda vuelta 2021 → 2026: ¿hacia Fujimori o hacia la izquierda?",
+                             "en": "### Runoff 2021 → 2026: toward Fujimori or toward the left?"},
+    "shift_intro":          {
+        "es": ("Compara el **margen de la segunda vuelta** (izquierda − Fujimori, en pp) entre "
+               "2021 y 2026, por {unit_s}. La izquierda es Castillo en 2021 y Sánchez en 2026. "
+               "Un lugar se movió **hacia Fujimori** si ese margen bajó: la izquierda ganó por "
+               "menos, pasó a Fujimori, o Fujimori ganó por más. Equivale a que subió el % de "
+               "Fujimori en la segunda vuelta. Solo votos emitidos en el Perú."),
+        "en": ("Compares the **runoff margin** (left − Fujimori, in pp) between 2021 and 2026, "
+               "by {unit_s}. The left is Castillo in 2021 and Sánchez in 2026. A place moved "
+               "**toward Fujimori** if that margin fell: the left won by less, it flipped to "
+               "Fujimori, or Fujimori won by more. Equivalently, Fujimori's runoff share rose. "
+               "Votes cast in Peru only."),
+    },
+    "shift_map_mode":       {"es": "Color del mapa",                     "en": "Map color"},
+    "shift_mode_cat":       {"es": "Categorías",                         "en": "Categories"},
+    "shift_pp":             {"es": "Cambio hacia Fujimori (pp)",         "en": "Shift toward Fujimori (pp)"},
+    "shift_only_fp":        {"es": "Solo los que se movieron hacia Fujimori",
+                             "en": "Only those that moved toward Fujimori"},
+    "shift_cat_col":        {"es": "Cambio 2021 → 2026",                 "en": "Change 2021 → 2026"},
+    "shift_summary":        {
+        "es": ("**{n:,} de {N:,} {unit}** ({pct:.0f}%) se movieron hacia Fujimori, con el "
+               "**{pv:.1f}%** de los votos válidos de 2026."),
+        "en": ("**{n:,} of {N:,} {unit}** ({pct:.0f}%) moved toward Fujimori, with "
+               "**{pv:.1f}%** of 2026 valid votes."),
+    },
+    "shift_pp_note":        {"es": "Naranja = hacia Fujimori; morado = hacia la izquierda.",
+                             "en": "Orange = toward Fujimori; purple = toward the left."},
+    "shift_district_note":  {
+        "es": ("A nivel distrital se comparan los {n:,} distritos que existen en ambas "
+               "elecciones. Los distritos creados desde 2021 quedan fuera, y los distritos de "
+               "los que se separaron perdieron territorio: para esos casos, compara por provincia."),
+        "en": ("At district level, the {n:,} districts that exist in both elections are compared. "
+               "Districts created since 2021 are left out, and the districts they split from lost "
+               "territory: for those, compare by province."),
+    },
+    "shift_table":          {"es": "#### Tabla ({n:,} {unit})",          "en": "#### Table ({n:,} {unit})"},
+    "shift_ties":           {
+        "es": ("Empate exacto en la segunda vuelta: {names}. Cuenta según hacia dónde se movió "
+               "el margen, en la categoría más cercana."),
+        "en": ("Exact runoff tie: {names}. It counts by the direction the margin moved, in the "
+               "closest category."),
+    },
+    "shift_flip_fp":        {"es": "Pasó de la izquierda a Fujimori",    "en": "Flipped from the left to Fujimori"},
+    "shift_fp_more":        {"es": "Fujimori ganó ambas, por más",       "en": "Fujimori won both, by more"},
+    "shift_left_less":      {"es": "Izquierda ganó ambas, por menos",    "en": "Left won both, by less"},
+    "shift_fp_less":        {"es": "Fujimori ganó ambas, por menos",     "en": "Fujimori won both, by less"},
+    "shift_left_more":      {"es": "Izquierda ganó ambas, por más",      "en": "Left won both, by more"},
+    "shift_flip_left":      {"es": "Pasó de Fujimori a la izquierda",    "en": "Flipped from Fujimori to the left"},
+    "shift_same":           {"es": "Sin cambio",                         "en": "No change"},
     "realign_title":        {"es": "### Realineamiento electoral 2021 → 2026 (1ª vuelta)",
                              "en": "### Electoral realignment 2021 → 2026 (1st round)"},
     "realign_intro":        {
@@ -1547,6 +1600,55 @@ def load_realignment_data():
     merged["total_pop"] = pd.to_numeric(merged["total_pop"], errors="coerce")
 
     return merged, geojson
+
+
+# Runoff 2021 → 2026 categories, from the most pro-Fujimori outcome to the most
+# pro-left one. Colors: ColorBrewer PuOr (orange = toward Fujimori, purple =
+# toward the left; colorblind-safe). The first three are "toward Fujimori".
+_SHIFT_CATS = [
+    ("flip_fp",   "#b35806"),
+    ("fp_more",   "#f1a340"),
+    ("left_less", "#fee0b6"),
+    ("fp_less",   "#d8daeb"),
+    ("left_more", "#998ec3"),
+    ("flip_left", "#542788"),
+    ("same",      "#bdbdbd"),
+]
+_SHIFT_TOWARD_FP = {"flip_fp", "fp_more", "left_less"}
+
+
+@st.cache_data
+def load_runoff_shift(level_key: str) -> pd.DataFrame:
+    """2021 vs 2026 runoff, one row per unit present in both elections.
+
+    Margins are (left − Fujimori) in pp: Castillo in 2021, Sánchez in 2026, as
+    computed by each election's loader / aggregate_to_level (domestic votes).
+    shift_fp = margin_21 − margin_26: positive means the unit moved toward
+    Fujimori, which is the same as her two-candidate share rising.
+    Units are matched on INEI ubigeo; names come from the 2026 frame.
+    """
+    a = load_data()[0][level_key]["df"]
+    b = load_data_2026()[0][level_key]["df"]
+    vals = ["r2_margin", "r2_pct_fujimori", "r2_total_valid"]
+    m = a[["ubigeo"] + vals].merge(
+        b[["ubigeo", "DEPARTAMENTO", "PROVINCIA", "DISTRITO", "_label"] + vals],
+        on="ubigeo", suffixes=("_21", "_26"),
+    )
+    m = m.dropna(subset=["r2_margin_21", "r2_margin_26"])
+    m21, m26 = m["r2_margin_21"], m["r2_margin_26"]
+    m["shift_fp"] = m21 - m26
+    up, down = m["shift_fp"] > 0, m["shift_fp"] < 0
+    m["shift_cat"] = np.select(
+        [up & (m26 < 0) & (m21 >= 0),     # left (or tie) in 2021 → Fujimori in 2026
+         up & (m26 < 0),                  # Fujimori both times, wider
+         up,                              # left (or tie) in 2026, narrower
+         down & (m26 > 0) & (m21 <= 0),   # Fujimori (or tie) in 2021 → left in 2026
+         down & (m26 > 0),                # left both times, wider
+         down],                           # Fujimori (or tie) in 2026, narrower
+        ["flip_fp", "fp_more", "left_less", "flip_left", "left_more", "fp_less"],
+        default="same",
+    )
+    return m.reset_index(drop=True)
 
 
 # ─── Aggregation to higher administrative levels ──────────────────────────────
@@ -2906,13 +3008,136 @@ _REALIGN_3LABELS = {
 }
 
 
-def show_realignment():
-    """Realignment tab: bloc-delta choropleth + Sankeys + correlates scatter.
+def show_runoff_shift(level_key: str, dept_prefixes=None, center=None, zoom=None):
+    """Runoff 2021 → 2026: which units moved toward Fujimori, at any level.
 
-    Spans BOTH elections (2021 R1 and 2026 R1). Uses load_realignment_data(),
-    which inner-joins the two on INEI ubigeo and carries 3-bloc deltas plus
-    time-invariant covariates. Distrito level only (v1).
+    Follows the sidebar's level and department filter (dept_prefixes: set of
+    2-digit INEI department codes, or None for all).
     """
+    _lang = st.session_state.get("lang", "es")
+    unit_pl = t(level_key + "s")
+    unit_s = t(level_key + "_s")
+    m = load_runoff_shift(level_key).copy()
+    if dept_prefixes:
+        m = m[m["ubigeo"].str[:2].isin(dept_prefixes)]
+    cat_label = {k: t(f"shift_{k}") for k, _ in _SHIFT_CATS}
+    cat_order = {k: i for i, (k, _) in enumerate(_SHIFT_CATS)}
+
+    st.markdown(t("shift_title"))
+    st.caption(t("shift_intro").format(unit_s=unit_s))
+
+    if m.empty:
+        st.info(t("not_available"))
+        return
+
+    # ── Summary ───────────────────────────────────────────────────────────────
+    toward = m["shift_cat"].isin(_SHIFT_TOWARD_FP)
+    votes = m["r2_total_valid_26"]
+    st.markdown(t("shift_summary").format(
+        n=int(toward.sum()), N=len(m), unit=unit_pl, pct=toward.mean() * 100,
+        pv=votes[toward].sum() / votes.sum() * 100,
+    ))
+    _hdr = {"es": ("Categoría", unit_pl.capitalize(), f"% de {unit_pl}", "% de votos 2026"),
+            "en": ("Category", unit_pl.capitalize(), f"% of {unit_pl}", "% of 2026 votes")}[_lang]
+    summ = (m.groupby("shift_cat")
+             .agg(n=("ubigeo", "size"), v=("r2_total_valid_26", "sum"))
+             .reindex([k for k, _ in _SHIFT_CATS]).dropna(how="all").fillna(0))
+    summ = summ[(summ["n"] > 0) | summ.index.isin(_SHIFT_TOWARD_FP)]
+    st.dataframe(
+        pd.DataFrame({
+            _hdr[0]: [("→ " if k in _SHIFT_TOWARD_FP else "") + cat_label[k] for k in summ.index],
+            _hdr[1]: summ["n"].astype(int).values,
+            _hdr[2]: (summ["n"] / len(m) * 100).round(1).values,
+            _hdr[3]: (summ["v"] / votes.sum() * 100).round(1).values,
+        }),
+        hide_index=True, use_container_width=True,
+    )
+    ties = [f"{r['_label']} ({yr})"
+            for _, r in m.iterrows()
+            for yr, col in (("2021", "r2_margin_21"), ("2026", "r2_margin_26"))
+            if r[col] == 0]
+    if ties:
+        st.caption(t("shift_ties").format(names=", ".join(ties)))
+
+    # ── Controls ──────────────────────────────────────────────────────────────
+    c1, c2 = st.columns([1, 1])
+    mode = c1.radio(t("shift_map_mode"), [t("shift_mode_cat"), t("shift_pp")],
+                    horizontal=True, key="shift_mode")
+    only_fp = c2.checkbox(t("shift_only_fp"), key="shift_only_fp")
+    sel = m[toward] if only_fp else m
+
+    # ── Map ───────────────────────────────────────────────────────────────────
+    lvl = load_data_2026()[0][level_key]
+    col_cat, col_pp = t("shift_cat_col"), t("shift_pp")
+    plot = sel.assign(**{
+        col_cat: sel["shift_cat"].map(cat_label),
+        col_pp: sel["shift_fp"],
+        "Fujimori 2021 (%)": sel["r2_pct_fujimori_21"],
+        "Fujimori 2026 (%)": sel["r2_pct_fujimori_26"],
+        "_order": sel["shift_cat"].map(cat_order),
+    }).sort_values("_order")   # legend follows first appearance
+    hover = {col_pp: ":+.1f", "Fujimori 2021 (%)": ":.1f", "Fujimori 2026 (%)": ":.1f"}
+    center = center or {"lat": -9.19, "lon": -75.0}
+    zoom = zoom or 4.2
+    if mode == t("shift_mode_cat"):
+        hover[col_cat] = True
+        fig = build_map(lvl["geojson"], plot, col_cat, col_cat,
+                        categorical=True,
+                        color_map={cat_label[k]: c for k, c in _SHIFT_CATS},
+                        center=center, zoom=zoom, hover_extra=hover)
+    else:
+        abs_max = float(m["shift_fp"].abs().quantile(0.98)) or 1.0
+        fig = build_map(lvl["geojson"], plot, col_pp, col_pp,
+                        colorscale=[[0.0, "#542788"], [0.5, "#f7f7f7"], [1.0, "#b35806"]],
+                        range_color=[-abs_max, abs_max],
+                        center=center, zoom=zoom, hover_extra=hover)
+    st.plotly_chart(fig, use_container_width=True)
+    if mode != t("shift_mode_cat"):
+        st.caption(t("shift_pp_note"))
+    if level_key == "distrito":
+        st.caption(t("shift_district_note").format(n=len(load_runoff_shift("distrito"))))
+
+    # ── Table + download ──────────────────────────────────────────────────────
+    st.markdown(t("shift_table").format(n=len(sel), unit=unit_pl))
+    name_cols = {"distrito": ["DEPARTAMENTO", "PROVINCIA", "DISTRITO"],
+                 "provincia": ["DEPARTAMENTO", "PROVINCIA"],
+                 "departamento": ["DEPARTAMENTO"]}[level_key]
+    _c = {"es": {"DEPARTAMENTO": "Departamento", "PROVINCIA": "Provincia", "DISTRITO": "Distrito",
+                 "m21": "Margen izq. 2021 (pp)", "m26": "Margen izq. 2026 (pp)",
+                 "v26": "Votos válidos 2026"},
+          "en": {"DEPARTAMENTO": "Department", "PROVINCIA": "Province", "DISTRITO": "District",
+                 "m21": "Left margin 2021 (pp)", "m26": "Left margin 2026 (pp)",
+                 "v26": "Valid votes 2026"}}[_lang]
+    table = pd.DataFrame({
+        **{_c[c]: sel[c] for c in name_cols},
+        col_cat: sel["shift_cat"].map(cat_label),
+        col_pp: sel["shift_fp"].round(2),
+        "Fujimori 2021 (%)": sel["r2_pct_fujimori_21"].round(2),
+        "Fujimori 2026 (%)": sel["r2_pct_fujimori_26"].round(2),
+        _c["m21"]: sel["r2_margin_21"].round(2),
+        _c["m26"]: sel["r2_margin_26"].round(2),
+        _c["v26"]: sel["r2_total_valid_26"].astype(int),
+        "ubigeo": sel["ubigeo"],
+    }).sort_values(col_pp, ascending=False)
+    st.dataframe(table, hide_index=True, use_container_width=True, height=420)
+    fname = f"segunda_vuelta_2021_2026_{level_key}s{'_hacia_fujimori' if only_fp else ''}.csv"
+    st.download_button("⬇️ CSV", table.to_csv(index=False).encode("utf-8"),
+                       file_name=fname, mime="text/csv", key="shift_csv")
+
+
+def show_realignment(level_key: str = "distrito", dept_prefixes=None, center=None, zoom=None):
+    """Realignment tab. Two views:
+      • Runoff 2021 → 2026 (show_runoff_shift): any level, follows the sidebar.
+      • First round blocs: bloc-delta choropleth + Sankeys + correlates
+        scatter. Uses load_realignment_data(), which inner-joins 2021 R1 and
+        2026 R1 on INEI ubigeo. Distrito level only (v1).
+    """
+    view = st.radio(t("realign_view"), [t("realign_view_r1"), t("realign_view_r2")],
+                    horizontal=True, key="realign_view")
+    if view == t("realign_view_r2"):
+        show_runoff_shift(level_key, dept_prefixes, center, zoom)
+        return
+
     _lang = st.session_state.get("lang", "es")
     merged, geojson = load_realignment_data()
     _3l = _REALIGN_3LABELS[_lang]
@@ -3759,7 +3984,8 @@ def main():
 
     # ══ REALIGNMENT TAB ════════════════════════════════════════════════════════
     elif active_view == t("tab_realign"):
-        show_realignment()
+        dept_prefixes = (set(plot_df["ubigeo"].str[:2]) if dept_filter != t("all") else None)
+        show_realignment(level_key, dept_prefixes, center, zoom)
 
 
 if __name__ == "__main__":

@@ -265,6 +265,16 @@ user's own corrections (logged below).
   (tilt, deltas) are more robust. The ">10pp margin in both rounds" Sankey
   filter exists to isolate the unambiguous cases.
 
+### Runoff comparison 2021 → 2026 (Realineamiento tab, "2ª vuelta" view)
+
+`load_runoff_shift(level)` / `show_runoff_shift()` in `app.py`. Compares the runoff margin **left − Fujimori** (pp; Castillo in 2021, Sánchez in 2026), domestic votes only, for units present in both elections (matched on INEI ubigeo). Works at district, province and department level and follows the sidebar's department filter.
+
+- `shift_fp` = margin 2021 − margin 2026. **Positive = moved toward Fujimori**, which is the same as her two-candidate share rising.
+- Six categories, from most pro-Fujimori to most pro-left: flipped left → Fujimori; Fujimori won both, by more; left won both, by less (these three = "toward Fujimori"); Fujimori won both, by less; left won both, by more; flipped Fujimori → left.
+- **Exact ties** (margin 0) go with the direction of the shift, in the closest category, and the view names them. Only case so far: Lahuaytambo (Huarochirí) 2026, 181–181.
+- District level compares 1,874 districts. Districts created since 2021 are excluded, and the districts they split from lost territory, so their shift partly reflects a boundary change. Province and department totals include every vote, so they are unaffected as long as a new district stayed inside its original province (the usual case).
+- Results (district): 1,287 of 1,874 (68.7%) moved toward Fujimori, with 52.7% of 2026 valid votes. Province: 140 of 196. Department: 19 of 25.
+
 ---
 
 ## 8. Known open issues
