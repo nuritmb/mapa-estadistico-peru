@@ -642,6 +642,16 @@ STRINGS = {
                "is declared, not where the miner lives. Source: INGEMMET / MINEM."),
     },
     "cvr_deaths_label":     {"es": "Muertes CVR",                        "en": "CVR deaths"},
+    "cvr_note":             {
+        "es": ("Muertes CVR: casos de la base de datos de la CVR ubicados en un distrito "
+               "(22,044 en todo el país, sobre distritos de 1975). No es la estimación total "
+               "de la CVR: 69,280 víctimas fatales (IC 95 %: 61,007–77,552), unas 2.9 veces "
+               "las 23,969 muertes y desapariciones que le fueron reportadas."),
+        "en": ("CVR deaths: cases in the CVR's database placed in a district "
+               "(22,044 nationwide, on 1975 districts). Not the CVR's estimated total: "
+               "69,280 deaths (95% CI 61,007–77,552), about 2.9 times the 23,969 deaths "
+               "and disappearances reported to it."),
+    },
     "violent_events":       {"es": "Eventos violentos",                  "en": "Violent events"},
     "emergency_zone":       {"es": "Zona de emergencia 1990",            "en": "Emergency zone 1990"},
     "yes":                  {"es": "Sí",                                 "en": "Yes"},
@@ -1404,8 +1414,9 @@ def _add_count_weights(df: pd.DataFrame) -> pd.DataFrame:
     Summing both would count the parent twice. Weight 0 = a copy of a 1975
     district that is already counted (its direct successor is in the frame,
     or an earlier copy was kept); weight 1 = count it.
-    Multi-parent conflict rows are blends of several 1975 districts, already
-    fractional, so they keep weight 1 (their source isn't in this repo).
+    Multi-parent conflict rows are weighted averages of their parents' values
+    (METHODOLOGY §3e); every parent with data is a direct row already counted,
+    so they get weight 0 too. National totals then equal the source's.
     """
     def weights(imputed, parent, n_parents=None):
         imputed = imputed.fillna(False).astype(bool)
@@ -1416,6 +1427,12 @@ def _add_count_weights(df: pd.DataFrame) -> pd.DataFrame:
         orphan = single & ~parent.isin(direct_codes)
         w[is_copy] = 0.0
         w[orphan & parent.duplicated(keep="first")] = 0.0
+        if n_parents is not None:
+            blend = imputed & (n_parents > 1)
+            # pandas 3 keeps missing values missing after .astype(str)
+            from_counted = parent.map(lambda p: isinstance(p, str)
+                                      and any(q in direct_codes for q in p.split("|")))
+            w[blend & from_counted] = 0.0
         return w
 
     if "conflict_imputed" in df.columns:
@@ -2531,6 +2548,7 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
         c2.metric(t("violent_events"), f"{row['cvr_events']:.1f}")
         _ez = row.get("emergency_zone_1990", np.nan)
         c3.metric(t("emergency_zone"), "—" if pd.isna(_ez) else (t("yes") if _ez == 1 else "No"))
+        st.caption(t("cvr_note"))
         if row.get("imputed", False):
             # conflict_n_parents counts 1975 parents for a district; for an
             # aggregate row it counts imputed districts, so keep the old 1 there
@@ -3930,6 +3948,8 @@ def main():
 
         if color_col in REINFO_VARS or (bivariate_on and bivariate_sec_col in REINFO_VARS):
             st.caption(t("reinfo_caption").format(date=reinfo_snapshot()))
+        if color_col in _SUM_COLS_CVR or (bivariate_on and bivariate_sec_col in _SUM_COLS_CVR):
+            st.caption(t("cvr_note"))
 
         if bivariate_on and bivariate_sec_col:
             map_col, legend_col = st.columns([4, 1])

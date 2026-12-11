@@ -126,7 +126,9 @@ Key columns: `cvr_deaths`, `cvr_events`, `cvr_guerr_8088`, `cvr_guerr_8900`, `cv
 
 Totals didn't change (the zeros added nothing), but averages, correlations and maps of these columns did. Sums over a province or department where every district is missing are now missing, not 0 (`aggregate_to_level`).
 
-**Totals count each 1975 district once** (`_add_count_weights()` in `app.py`): single-parent copies of a district already in the frame get weight 0 in province/department sums; multi-parent blends keep weight 1. National totals: 24,610 deaths and 13,972 events (directly measured rows alone: 22,044 and 12,283; before this fix the sums were 36,473 and 22,725). District-level values are unchanged and still flagged as imputed.
+**Totals count each 1975 district once** (`_add_count_weights()` in `app.py`): an imputed row whose values come from a district already in the frame gets weight 0 in province/department sums. That covers single-parent copies and multi-parent blends alike, since blends are weighted averages of parents that are counted (e.g. Santillana's 1,175 deaths are 59% of Huanta district's 1,981). National totals: **22,044 deaths and 12,283 events**, equal to the source. History: the raw district sum is 36,473 / 22,725; a first fix (2026-12-11) weighted only the copies and gave 24,610 / 13,972, still double counting 2,566 blended deaths. District-level values are unchanged and still flagged as imputed.
+
+**Not the CVR's total.** These are deaths in the CVR's case database that could be placed in a district. The CVR received reports of 23,969 dead or disappeared and estimated the true toll at **69,280** (95% CI 61,007–77,552) by multiple systems estimation, about 2.9 times the reported figure (CVR, *Informe Final*, Conclusiones generales). The source's 22,044 is about 1,900 below the 23,969 reported, probably victims who couldn't be placed in a district; the codebook doesn't say. The app shows this in a caption (`cvr_note`) under maps of CVR counts and in the detail panel.
 
 ### 3f. Land reform data
 
