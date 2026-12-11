@@ -5,6 +5,7 @@ Interactive Streamlit app
 
 import json
 import os
+import unicodedata
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -97,6 +98,15 @@ CANDIDATES_2026_R1 = {
     "APRA":   ("Enrique Valderrama",   "Partido Aprista Peruano"),
     "AvP":    ("José Williams",        "Avanza País"),
     "FyL":    ("Fiorella Molinelli",   "Fuerza y Libertad"),
+}
+
+# Runoff pairs per election: (column key, display name, R1 party abbr).
+# "a" is the left candidate and r2_margin = a − b in pp, so a positive margin
+# means the left candidate won in both years. The R1 abbr is used for the
+# swing (a's R2 share − a's own party's R1 share) and for map colours.
+R2_PAIRS = {
+    "2021": {"a": ("castillo", "Castillo", "PL"),  "b": ("fujimori", "Fujimori", "FP")},
+    "2026": {"a": ("sanchez",  "Sánchez",  "JxP"), "b": ("fujimori", "Fujimori", "FP")},
 }
 
 # ─── Ideological blocs ────────────────────────────────────────────────────────
@@ -482,8 +492,6 @@ STRINGS = {
     # Detail panel
     "province_label":       {"es": "Provincia",       "en": "Province"},
     "department_label":     {"es": "Departamento",    "en": "Department"},
-    "castillo_r2":          {"es": "Castillo (2ª vuelta)",  "en": "Castillo (2nd round)"},
-    "fujimori_r2":          {"es": "Fujimori (2ª vuelta)",  "en": "Fujimori (2nd round)"},
     "margin_label":         {"es": "Margen",               "en": "Margin"},
     "wins":                 {"es": "gana",                 "en": "wins"},
     "r1_votes":             {"es": "**Primera vuelta — votos por candidato**",
@@ -508,25 +516,31 @@ STRINGS = {
     # Election year selector
     "election_year":        {"es": "Elecciones",                         "en": "Elections"},
     "election_2021":        {"es": "2021",                               "en": "2021"},
-    "election_2026":        {"es": "2026 (1ª vuelta)",                   "en": "2026 (1st round)"},
-    "r1_only_note":         {"es": "ℹ️ Solo primera vuelta disponible para 2026.",
-                             "en": "ℹ️ Only first round available for 2026."},
+    "election_2026":        {"es": "2026",                               "en": "2026"},
     # 2026 national bar
     "fujimori_r1_26":       {"es": "Fujimori (2026 R1)",                 "en": "Fujimori (2026 R1)"},
     "sanchez_r1":           {"es": "Sánchez (2026 R1)",                  "en": "Sánchez (2026 R1)"},
     "lopezaliaga_r1":       {"es": "López Aliaga (2026 R1)",             "en": "López Aliaga (2026 R1)"},
     "distritos_fp":         {"es": "Distritos Fujimori",                 "en": "Districts (Fujimori)"},
     "distritos_jxp":        {"es": "Distritos Sánchez",                  "en": "Districts (Sánchez)"},
-    # National summary bar
-    "castillo_nacional":    {"es": "Castillo (nacional)",                "en": "Castillo (national)"},
-    "fujimori_nacional":    {"es": "Fujimori (nacional)",                "en": "Fujimori (national)"},
-    "distritos_castillo":   {"es": "Distritos Castillo",                 "en": "Districts (Castillo)"},
-    "distritos_fujimori":   {"es": "Distritos Fujimori",                 "en": "Districts (Fujimori)"},
+    # National summary bar ({name} = runoff candidate's surname)
+    "cand_nacional":        {"es": "{name} (nacional)",                  "en": "{name} (national)"},
+    "cand_distritos":       {"es": "Distritos {name}",                   "en": "Districts ({name})"},
     "votos_validos_r2":     {"es": "Votos válidos (2ª v.)",              "en": "Valid votes (2nd round)"},
+    "votos_validos_r1":     {"es": "Votos válidos (1ª v.)",              "en": "Valid votes (1st round)"},
+    "domestic_note":        {"es": "Solo votos emitidos en el Perú (excluye el voto en el extranjero).",
+                             "en": "Votes cast in Peru only (excludes votes cast abroad)."},
+    "domestic_note_2026":   {"es": "Solo votos emitidos en el Perú. Con el voto en el extranjero, el "
+                                   "resultado oficial de ONPE (100% de actas) fue Fujimori 50.135% · "
+                                   "Sánchez 49.865%.",
+                             "en": "Votes cast in Peru only. Including votes cast abroad, ONPE's "
+                                   "official result (100% of tally sheets) was Fujimori 50.135% · "
+                                   "Sánchez 49.865%."},
     # Detail panel extras
+    "r2_short":             {"es": "2ª vuelta",                          "en": "2nd round"},
     "pct_votos":            {"es": "% votos válidos",                    "en": "% valid votes"},
     "voto_pct_col":         {"es": "Voto %",                             "en": "Vote %"},
-    "swing_trace":          {"es": "**Swing Castillo (R1→R2):**",        "en": "**Swing (R1→R2):**"},
+    "swing_trace":          {"es": "**Swing {name} (R1→R2):**",          "en": "**Swing (R1→R2):**"},
     "swing_detail":         {
         "es": "era {r1:.1f}% en 1ª vuelta → {r2:.1f}% en 2ª",
         "en": "was {r1:.1f}% in round 1 → {r2:.1f}% in round 2",
@@ -1018,7 +1032,24 @@ _ELECTION_VARS_EN = {
     "r1_pct_JP":        "V. Mendoza 1st round (%)",
     "r1_winner_pct":    "Winner 1st round (%)",
 }
-def election_labels() -> dict:  return _vlabels(ELECTION_VARS, _ELECTION_VARS_EN)
+_ELECTION_VARS_2026_EN = {
+    "r2_pct_sanchez":   "Sánchez 2nd round (%)",
+    "r2_pct_fujimori":  "Fujimori 2nd round (%)",
+    "r2_margin":        "Margin Sánchez-Fujimori",
+    "swing":            "Swing Sánchez (R1→R2)",
+    "r1_pct_JxP":       "Sánchez 1st round (%)",
+    "r1_pct_FP":        "Fujimori 1st round (%)",
+    "r1_pct_RP":        "López Aliaga 1st round (%)",
+    "r1_pct_AN":        "López-Chau 1st round (%)",
+    "r1_pct_Obras":     "Belmont 1st round (%)",
+    "r1_pct_PBG":       "Nieto 1st round (%)",
+    "r1_pct_APP":       "Acuña 1st round (%)",
+    "r1_winner_pct":    "Winner 1st round (%)",
+}
+def election_labels(election_year: str = "2021") -> dict:
+    if election_year == "2026":
+        return _vlabels(ELECTION_VARS_2026, _ELECTION_VARS_2026_EN)
+    return _vlabels(ELECTION_VARS, _ELECTION_VARS_EN)
 
 # "No data" styling — keep visually distinct from every palette so that a
 # district missing a value can't be confused with a low value. Near-black
@@ -1058,6 +1089,20 @@ ELECTION_VARS = {
     "r1_pct_AvP":       "H. de Soto 1ª vuelta (%)",
     "r1_pct_APP":       "Acuña 1ª vuelta (%)",
     "r1_pct_JP":        "V. Mendoza 1ª vuelta (%)",
+    "r1_winner_pct":    "Ganador 1ª vuelta (%)",
+}
+ELECTION_VARS_2026 = {
+    "r2_pct_sanchez":   "Sánchez 2ª vuelta (%)",
+    "r2_pct_fujimori":  "Fujimori 2ª vuelta (%)",
+    "r2_margin":        "Margen Sánchez-Fujimori",
+    "swing":            "Swing Sánchez (R1→R2)",
+    "r1_pct_JxP":       "Sánchez 1ª vuelta (%)",
+    "r1_pct_FP":        "Fujimori 1ª vuelta (%)",
+    "r1_pct_RP":        "López Aliaga 1ª vuelta (%)",
+    "r1_pct_AN":        "López-Chau 1ª vuelta (%)",
+    "r1_pct_Obras":     "Belmont 1ª vuelta (%)",
+    "r1_pct_PBG":       "Nieto 1ª vuelta (%)",
+    "r1_pct_APP":       "Acuña 1ª vuelta (%)",
     "r1_winner_pct":    "Ganador 1ª vuelta (%)",
 }
 
@@ -1209,9 +1254,41 @@ def load_data():
     }, depts
 
 
+def _complete_crosswalk(elec: pd.DataFrame, reniec_to_inei: dict, geojson: dict) -> dict:
+    """Extend the census RENIEC→INEI crosswalk to ONPE codes it can't place.
+
+    The census predates a few 2026 districts (e.g. Alto Trujillo, Santa Rosa
+    de Loreto). Left as raw RENIEC codes they land in the wrong department,
+    or collide with a real INEI code: RENIEC 120113 (Alto Trujillo) is also
+    INEI 120113 (Cullhuas, Junín), and the dedupe would then overwrite one
+    district with the other. For each code the census can't place:
+      1. match its ONPE names (dept, prov, dist) against the INEI 2023 GeoJSON;
+      2. failing that (no polygon), park it in its INEI province as <prov>99,
+         so province/department totals stay right. It won't draw at district level.
+    """
+    def _n(s):
+        return unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().upper().strip()
+
+    out = {k: v for k, v in reniec_to_inei.items()
+           if isinstance(k, str) and isinstance(v, str) and v.isdigit() and len(v) == 6}
+    by_name = {
+        (_n(p["NOMBDEP"]), _n(p["NOMBPROV"]), _n(p["NOMBDIST"])): p["UBIGEO"]
+        for p in (f["properties"] for f in geojson["features"])
+    }
+    prov_map = {r[:4]: i[:4] for r, i in out.items()}
+    for _, row in elec[~elec["ubigeo"].isin(out)].iterrows():
+        code = row["ubigeo"]
+        key = (_n(row["DEPARTAMENTO"]), _n(row["PROVINCIA"]), _n(row["DISTRITO"]))
+        if key in by_name:
+            out[code] = by_name[key]
+        elif code[:4] in prov_map:
+            out[code] = prov_map[code[:4]] + "99"
+    return out
+
+
 @st.cache_data
 def load_data_2026():
-    """Load 2026 first-round election data at distrito level and aggregate."""
+    """Load 2026 election data (first round + runoff) at distrito level and aggregate."""
     # GeoJSON (uses INEI ubigeo codes)
     with open(os.path.join(DATA_DIR, "peru_distritos.geojson"), encoding="utf-8") as f:
         geojson = json.load(f)
@@ -1242,6 +1319,7 @@ def load_data_2026():
     elec = elec[elec["ubigeo"].str[:2].astype(int) < 90].copy()
     elec["ubigeo"] = elec["ubigeo"].str.zfill(6)
     elec["ubigeo_reniec"] = elec["ubigeo"]   # keep original for reference
+    reniec_to_inei = _complete_crosswalk(elec, reniec_to_inei, geojson)
     elec["ubigeo"] = elec["ubigeo"].map(reniec_to_inei).fillna(elec["ubigeo"])
 
     # Deduplicate: if two RENIEC codes mapped to the same INEI ubigeo,
@@ -1250,6 +1328,26 @@ def load_data_2026():
         elec.sort_values("r1_total_valid", ascending=False)
             .drop_duplicates(subset="ubigeo", keep="first")
     )
+
+    # R1 winner's share (the CSV only carries the winner's abbr)
+    r1_pct_cols_26 = [f"r1_pct_{a}" for a in CANDIDATES_2026_R1 if f"r1_pct_{a}" in elec.columns]
+    elec["r1_winner_pct"] = elec[r1_pct_cols_26].max(axis=1)
+    elec["r1_winner_name"] = elec["r1_winner"].map(
+        lambda x: CANDIDATES_2026_R1.get(x, (x,))[0]
+    )
+
+    # Election 2026 R2 (runoff, June 7). Same ONPE/RENIEC codes as R1, so join
+    # on the original code: that keeps exactly the source row the R1 dedupe
+    # above kept, and the remapped INEI `ubigeo` carries over from R1.
+    r2_path = os.path.join(DATA_DIR, "election_2026_r2_distrito.csv")
+    if os.path.exists(r2_path):
+        r2 = pd.read_csv(r2_path, dtype={"ubigeo": str})
+        r2 = r2[r2["ubigeo"].str[:2].astype(int) < 90].copy()
+        r2["ubigeo_reniec"] = r2["ubigeo"].str.zfill(6)
+        r2 = r2.drop(columns=["ubigeo", "DEPARTAMENTO", "PROVINCIA", "DISTRITO"])
+        elec = elec.merge(r2, on="ubigeo_reniec", how="left")
+        # Swing: Sánchez R2% − Sánchez R1% (Juntos por el Perú)
+        elec["swing"] = elec["r2_pct_sanchez"] - elec["r1_pct_JxP"]
 
     # Friendly label
     elec["_label"] = (
@@ -1433,7 +1531,9 @@ _SUM_COLS_LR = ["prop_ha_ths"]
 _SUM_COLS_2026 = (
     [f"r1_{a}" for a in CANDIDATES_2026_R1]
     + ["r1_total_valid", "r1_blank", "r1_null", "total_pop",
-       "cvr_events", "population_1972_thousands"]
+       "cvr_events", "population_1972_thousands",
+       # 2026 R2 (r2_fujimori / blank / null / total_valid are in _SUM_COLS)
+       "r2_sanchez"]
 )
 
 # Bloc raw vote columns (both elections) — summed additively at higher levels
@@ -1557,17 +1657,19 @@ def aggregate_to_level(df: pd.DataFrame, level: str) -> pd.DataFrame:
                 lambda x: CANDIDATES_2026_R1.get(x, (x,))[0]
             )
 
-    # R2 percentages, margin, winner
-    if "r2_total_valid" in out.columns:
-        denom = out["r2_total_valid"].replace(0, np.nan)
-        out["r2_pct_castillo"] = (out["r2_castillo"] / denom * 100).fillna(0)
-        out["r2_pct_fujimori"] = (out["r2_fujimori"] / denom * 100).fillna(0)
-        out["r2_margin"] = out["r2_pct_castillo"] - out["r2_pct_fujimori"]
-        out["r2_winner"] = np.where(out["r2_margin"] > 0, "Castillo", "Fujimori")
-
-    # Swing
-    if "r2_pct_castillo" in out.columns and "r1_pct_PL" in out.columns:
-        out["swing"] = out["r2_pct_castillo"] - out["r1_pct_PL"]
+    # R2 percentages, margin, winner, swing — for whichever runoff pair this
+    # df carries (Castillo/Fujimori in 2021, Sánchez/Fujimori in 2026)
+    for pair in R2_PAIRS.values():
+        (ka, na, pa), (kb, nb, _) = pair["a"], pair["b"]
+        if {"r2_total_valid", f"r2_{ka}", f"r2_{kb}"} <= set(out.columns):
+            denom = out["r2_total_valid"].replace(0, np.nan)
+            out[f"r2_pct_{ka}"] = (out[f"r2_{ka}"] / denom * 100).fillna(0)
+            out[f"r2_pct_{kb}"] = (out[f"r2_{kb}"] / denom * 100).fillna(0)
+            out["r2_margin"] = out[f"r2_pct_{ka}"] - out[f"r2_pct_{kb}"]
+            out["r2_winner"] = np.where(out["r2_margin"] > 0, na, nb)
+            if f"r1_pct_{pa}" in out.columns:
+                out["swing"] = out[f"r2_pct_{ka}"] - out[f"r1_pct_{pa}"]
+            break
 
     # ── Bloc percentages (recomputed from summed vote counts) ─────────────────
     for prefix, total_col in [("r1_2021", "r1_2021_total_valid"),
@@ -2065,8 +2167,23 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
         )
     st.divider()
 
+    pair = R2_PAIRS[election_year]
+    (ka, na, pa), (kb, nb, _) = pair["a"], pair["b"]
+    has_r2 = not pd.isna(row.get("r2_margin", np.nan))
+
+    # ── 2nd round (both years) ──
+    if has_r2:
+        col1, col2, col3 = st.columns(3)
+        col1.metric(f"{na} ({t('r2_short')})", f"{row[f'r2_pct_{ka}']:.1f}%")
+        col2.metric(f"{nb} ({t('r2_short')})", f"{row[f'r2_pct_{kb}']:.1f}%")
+        margin = row["r2_margin"]
+        winner = na if margin > 0 else nb
+        col3.metric(t("margin_label"), f"{abs(margin):.1f} pp", delta=f"{winner} {t('wins')}", delta_color="off")
+
     if election_year == "2026":
         # ── 2026 R1 top candidates ──
+        if has_r2:
+            st.markdown(t("r1_votes"))
         col1, col2, col3 = st.columns(3)
         col1.metric(t("fujimori_r1_26"), f"{row.get('r1_pct_FP', np.nan):.1f}%")
         col2.metric(t("sanchez_r1"), f"{row.get('r1_pct_JxP', np.nan):.1f}%")
@@ -2096,14 +2213,6 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
         # Fall through to census/conflict sections below
 
     else:
-        # ── 2nd round ──
-        col1, col2, col3 = st.columns(3)
-        col1.metric(t("castillo_r2"), f"{row['r2_pct_castillo']:.1f}%")
-        col2.metric(t("fujimori_r2"), f"{row['r2_pct_fujimori']:.1f}%")
-        margin = row["r2_margin"]
-        winner = "Castillo" if margin > 0 else "Fujimori"
-        col3.metric(t("margin_label"), f"{abs(margin):.1f} pp", delta=f"{winner} {t('wins')}", delta_color="off")
-
         # ── 1st round bar ──
         st.markdown(t("r1_votes"))
         _vcol = t("voto_pct_col")
@@ -2131,15 +2240,15 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
         )
         st.plotly_chart(fig_bar, use_container_width=True)
 
-        # ── Swing ──
-        swing_val = row.get("swing", np.nan)
-        if not pd.isna(swing_val):
-            direction = "📈" if swing_val >= 0 else "📉"
-            _swing_detail = t("swing_detail").format(r1=row['r1_pct_PL'], r2=row['r2_pct_castillo'])
-            st.markdown(
-                f"{t('swing_trace')} {direction} `{swing_val:+.1f} pp`  "
-                f"*({_swing_detail})*"
-            )
+    # ── Swing (left candidate's R1 → R2 share, both years) ──
+    swing_val = row.get("swing", np.nan)
+    if not pd.isna(swing_val):
+        direction = "📈" if swing_val >= 0 else "📉"
+        _swing_detail = t("swing_detail").format(r1=row[f"r1_pct_{pa}"], r2=row[f"r2_pct_{ka}"])
+        st.markdown(
+            f"{t('swing_trace').format(name=na)} {direction} `{swing_val:+.1f} pp`  "
+            f"*({_swing_detail})*"
+        )
 
     # ── Census ──
     st.markdown(t("socioeco_context"))
@@ -2170,7 +2279,7 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
 
 
 # ─── Scatter / correlation tab ────────────────────────────────────────────────
-def show_scatter(df, level_key: str = "distrito"):
+def show_scatter(df, level_key: str = "distrito", election_year: str = "2021"):
     _unit_plural = t(level_key + "s") if level_key != "departamento" else t("departamentos")
     st.markdown(t("corr_title").format(unit=_unit_plural))
     if level_key == "departamento":
@@ -2180,7 +2289,7 @@ def show_scatter(df, level_key: str = "distrito"):
         st.markdown(t("quick_guide_body"))
 
     all_x = all_context_labels()
-    all_y = election_labels()
+    all_y = {k: v for k, v in election_labels(election_year).items() if k in df.columns}
 
     c1, c2, c3 = st.columns([2, 2, 1])
     x_key = c1.selectbox(t("x_var_label"),
@@ -2286,7 +2395,8 @@ def show_scatter(df, level_key: str = "distrito"):
         color_col = "DEPARTAMENTO"
     elif color_by == t("winner_r2_opt"):
         color_col = "r2_winner"
-        color_map = {"Castillo": PARTY_COLORS["PL"], "Fujimori": PARTY_COLORS["FP"]}
+        _p = R2_PAIRS[election_year]
+        color_map = {_p["a"][1]: PARTY_COLORS[_p["a"][2]], _p["b"][1]: PARTY_COLORS[_p["b"][2]]}
 
     # Build figure: ghost outliers as grey underlay, then kept points
     fig = go.Figure()
@@ -2840,9 +2950,12 @@ def show_realignment_scatter(merged: pd.DataFrame):
         )
 
 
-def show_national_totals(df, election_year="2021"):
-    """One row of headline stats."""
-    if election_year == "2026":
+def show_national_totals(df, election_year="2021", is_r2=True):
+    """One row of headline stats (domestic districts only — no votes abroad).
+
+    2021 always shows the runoff; 2026 follows the selected round.
+    """
+    if election_year == "2026" and not is_r2:
         total_valid = df["r1_total_valid"].sum()
         fp_votes = df["r1_FP"].sum()
         jxp_votes = df["r1_JxP"].sum()
@@ -2857,24 +2970,27 @@ def show_national_totals(df, election_year="2021"):
         cols[1].metric(t("sanchez_r1"), f"{jxp_pct:.2f}%")
         cols[2].metric(t("lopezaliaga_r1"), f"{rp_pct:.2f}%")
         cols[3].metric(t("distritos_fp"), f"{fp_distr:,}")
-        cols[4].metric(t("votos_validos_r2"), f"{total_valid:,.0f}")
+        cols[4].metric(t("votos_validos_r1"), f"{total_valid:,.0f}")
         return
 
+    pair = R2_PAIRS[election_year]
+    (ka, na, _), (kb, nb, _) = pair["a"], pair["b"]
     total_valid = df["r2_total_valid"].sum()
-    cast_votes = df["r2_castillo"].sum()
-    fuji_votes = df["r2_fujimori"].sum()
-    cast_pct = cast_votes / total_valid * 100
-    fuji_pct = fuji_votes / total_valid * 100
-    cast_distr = (df["r2_winner"] == "Castillo").sum()
-    fuji_distr = (df["r2_winner"] == "Fujimori").sum()
+    a_pct = df[f"r2_{ka}"].sum() / total_valid * 100
+    b_pct = df[f"r2_{kb}"].sum() / total_valid * 100
+    a_distr = (df["r2_winner"] == na).sum()
+    b_distr = (df["r2_winner"] == nb).sum()
+    lead = na if a_pct > b_pct else nb
 
     cols = st.columns(6)
-    cols[0].metric(t("castillo_nacional"), f"{cast_pct:.2f}%")
-    cols[1].metric(t("fujimori_nacional"), f"{fuji_pct:.2f}%")
-    cols[2].metric(t("margin_label"), f"{cast_pct - fuji_pct:.2f} pp")
-    cols[3].metric(t("distritos_castillo"), f"{cast_distr:,}")
-    cols[4].metric(t("distritos_fujimori"), f"{fuji_distr:,}")
+    cols[0].metric(t("cand_nacional").format(name=na), f"{a_pct:.2f}%")
+    cols[1].metric(t("cand_nacional").format(name=nb), f"{b_pct:.2f}%")
+    cols[2].metric(t("margin_label"), f"{abs(a_pct - b_pct):.2f} pp",
+                   delta=f"{lead} {t('wins')}", delta_color="off")
+    cols[3].metric(t("cand_distritos").format(name=na), f"{a_distr:,}")
+    cols[4].metric(t("cand_distritos").format(name=nb), f"{b_distr:,}")
     cols[5].metric(t("votos_validos_r2"), f"{total_valid:,.0f}")
+    st.caption(t("domestic_note_2026" if election_year == "2026" else "domestic_note"))
 
 
 # ─── Main app ─────────────────────────────────────────────────────────────────
@@ -2947,17 +3063,13 @@ def main():
         st.divider()
         st.subheader(t("visualization"))
 
-        if election_year == "2026":
-            is_r2 = False
-            st.caption(t("r1_only_note"))
-        else:
-            vuelta = st.radio(t("round"), [t("second_round"), t("first_round")],
-                              horizontal=True, key="vuelta")
-            is_r2 = vuelta == t("second_round")
+        vuelta = st.radio(t("round"), [t("second_round"), t("first_round")],
+                          horizontal=True, key="vuelta")
+        is_r2 = vuelta == t("second_round")
+        r2_pair = R2_PAIRS[election_year]
+        (r2_ka, r2_na, r2_pa), (r2_kb, r2_nb, r2_pb) = r2_pair["a"], r2_pair["b"]
 
-        if election_year == "2026":
-            mode_opts = [t("winner"), t("vote_pct"), t("tilt")]
-        elif is_r2:
+        if is_r2:
             mode_opts = [t("winner"), t("vote_pct"), t("margin"), t("swing"), t("tilt")]
         else:
             mode_opts = [t("winner"), t("vote_pct"), t("tilt")]
@@ -2974,7 +3086,10 @@ def main():
 
         cand_abbr = None
         if mode_key == "vote_pct":
-            if election_year == "2026":
+            if is_r2:
+                cand_r2 = st.radio(t("candidate"), [r2_na, r2_nb], horizontal=True)
+                cand_abbr = r2_ka if cand_r2 == r2_na else r2_kb
+            elif election_year == "2026":
                 cand_options_26 = {abbr: f"{name} ({abbr})" for abbr, (name, _) in CANDIDATES_2026_R1.items()}
                 cand_abbr = st.selectbox(
                     t("candidate"),
@@ -2983,9 +3098,6 @@ def main():
                     index=0,
                     key="cand_2026",
                 )
-            elif is_r2:
-                cand_r2 = st.radio(t("candidate"), ["Castillo", "Fujimori"], horizontal=True)
-                cand_abbr = "castillo" if cand_r2 == "Castillo" else "fujimori"
             else:
                 cand_options = {abbr: f"{name} ({abbr})" for abbr, (name, _) in CANDIDATES_R1.items()}
                 cand_abbr = st.selectbox(
@@ -3020,21 +3132,21 @@ def main():
                 "quantile" if bivariate_binning_label == t("quantiles") else "equal_width"
             )
 
-            if election_year == "2026":
+            if is_r2:
+                if mode_key == "vote_pct":
+                    primary_preview = (
+                        f"{r2_na} 2ª v. (%)" if cand_abbr == r2_ka
+                        else f"{r2_nb} 2ª v. (%)"
+                    )
+                elif mode_key == "swing":
+                    primary_preview = f"Swing {r2_na} (pp)"
+                else:
+                    primary_preview = f"Margen {r2_na} − {r2_nb} (pp)"
+            elif election_year == "2026":
                 if mode_key == "vote_pct":
                     primary_preview = f"{CANDIDATES_2026_R1[cand_abbr][0]} R1 (%)"
                 else:
                     primary_preview = "% voto del ganador (2026 R1)"
-            elif is_r2:
-                if mode_key == "vote_pct":
-                    primary_preview = (
-                        "Castillo 2ª v. (%)" if cand_abbr == "castillo"
-                        else "Fujimori 2ª v. (%)"
-                    )
-                elif mode_key == "swing":
-                    primary_preview = "Swing Castillo (pp)"
-                else:
-                    primary_preview = "Margen Castillo − Fujimori (pp)"
             else:
                 if mode_key == "vote_pct":
                     primary_preview = f"{CANDIDATES_R1[cand_abbr][0]} 1ª v. (%)"
@@ -3102,26 +3214,26 @@ def main():
 
     if bivariate_on and bivariate_sec_col:
         # Pick primary electoral column based on current mode
-        if election_year == "2026":
+        if is_r2:
+            if mode_key == "vote_pct":
+                bivariate_primary_col = f"r2_pct_{cand_abbr}"
+                bivariate_primary_label = (
+                    f"{r2_na} 2ª v. (%)" if cand_abbr == r2_ka
+                    else f"{r2_nb} 2ª v. (%)"
+                )
+            elif mode_key == "swing":
+                bivariate_primary_col = "swing"
+                bivariate_primary_label = f"Swing {r2_na} (pp)"
+            else:
+                bivariate_primary_col = "r2_margin"
+                bivariate_primary_label = f"Margen {r2_na}−{r2_nb}"
+        elif election_year == "2026":
             if mode_key == "vote_pct":
                 bivariate_primary_col = f"r1_pct_{cand_abbr}"
                 bivariate_primary_label = f"{CANDIDATES_2026_R1.get(cand_abbr, (cand_abbr,))[0]} R1 (%)"
             else:
                 bivariate_primary_col = "r1_winner_pct"
                 bivariate_primary_label = "% voto del ganador (2026 R1)"
-        elif is_r2:
-            if mode_key == "vote_pct":
-                bivariate_primary_col = f"r2_pct_{cand_abbr}"
-                bivariate_primary_label = (
-                    "Castillo 2ª v. (%)" if cand_abbr == "castillo"
-                    else "Fujimori 2ª v. (%)"
-                )
-            elif mode_key == "swing":
-                bivariate_primary_col = "swing"
-                bivariate_primary_label = "Swing Castillo (pp)"
-            else:
-                bivariate_primary_col = "r2_margin"
-                bivariate_primary_label = "Margen Castillo−Fujimori"
         else:
             if mode_key == "vote_pct":
                 bivariate_primary_col = f"r1_pct_{cand_abbr}"
@@ -3172,6 +3284,56 @@ def main():
         _yr = "2026" if election_year == "2026" else "2021"
         map_title = f"{t('tilt')} — {_yr} R1"
 
+    elif is_r2:
+        # Runoff (both years). "a" = left candidate, margin = a − b.
+        r2_tag = t("second_round") if election_year == "2021" else f"{t('second_round')} 2026"
+        if mode_key == "winner":
+            color_col = "r2_winner"
+            color_map = {r2_na: PARTY_COLORS[r2_pa], r2_nb: PARTY_COLORS[r2_pb]}
+            categorical = True
+            color_label = t("winner")
+            colorscale = None
+            range_color = None
+            map_title = f"{t('winner')} — {r2_tag}"
+
+        elif mode_key == "vote_pct":
+            color_col = f"r2_pct_{cand_abbr}"
+            name = r2_na if cand_abbr == r2_ka else r2_nb
+            color_label = f"{name} (%)"
+            colorscale = "Reds" if cand_abbr == r2_ka else "Oranges"
+            range_color = [0, 100]
+            categorical = False
+            color_map = None
+            map_title = f"{t('vote_pct')} — {name} ({r2_tag})"
+
+        elif mode_key == "margin":
+            color_col = "r2_margin"
+            color_label = f"{t('margin')} (pp)"
+            abs_max = float(plot_df["r2_margin"].abs().quantile(0.98))
+            colorscale = [
+                [0.0, PARTY_COLORS[r2_pb]],
+                [0.5, "#f5f5f5"],
+                [1.0, PARTY_COLORS[r2_pa]],
+            ]
+            range_color = [-abs_max, abs_max]
+            categorical = False
+            color_map = None
+            map_title = f"{t('margin')} {r2_na} − {r2_nb} ({r2_tag})"
+
+        elif mode_key == "swing":
+            color_col = "swing"
+            color_label = f"{t('swing')} (pp)"
+            abs_max = float(plot_df["swing"].abs().quantile(0.98))
+            colorscale = [
+                [0.0, "#b5179e"],
+                [0.5, "#f5f5f5"],
+                [1.0, PARTY_COLORS[r2_pa]],
+            ]
+            range_color = [-abs_max, abs_max]
+            categorical = False
+            color_map = None
+            map_title = f"{t('swing')} {r2_na} (R1→R2)" + ("" if election_year == "2021" else " 2026")
+
     elif election_year == "2026":
         if mode_key == "winner":
             color_col = "r1_winner"
@@ -3190,54 +3352,6 @@ def main():
             categorical = False
             color_map = None
             map_title = f"{t('vote_pct')} — {name} (2026 R1)"
-
-    elif is_r2:
-        if mode_key == "winner":
-            color_col = "r2_winner"
-            color_map = {"Castillo": PARTY_COLORS["PL"], "Fujimori": PARTY_COLORS["FP"]}
-            categorical = True
-            color_label = t("winner")
-            colorscale = None
-            range_color = None
-            map_title = f"{t('winner')} — {t('second_round')}"
-
-        elif mode_key == "vote_pct":
-            color_col = f"r2_pct_{cand_abbr}"
-            name = "Castillo" if cand_abbr == "castillo" else "Fujimori"
-            color_label = f"{name} (%)"
-            colorscale = "Reds" if cand_abbr == "castillo" else "Oranges"
-            range_color = [0, 100]
-            categorical = False
-            color_map = None
-            map_title = f"{t('vote_pct')} — {name} ({t('second_round')})"
-
-        elif mode_key == "margin":
-            color_col = "r2_margin"
-            color_label = f"{t('margin')} (pp)"
-            abs_max = float(plot_df["r2_margin"].abs().quantile(0.98))
-            colorscale = [
-                [0.0, PARTY_COLORS["FP"]],
-                [0.5, "#f5f5f5"],
-                [1.0, PARTY_COLORS["PL"]],
-            ]
-            range_color = [-abs_max, abs_max]
-            categorical = False
-            color_map = None
-            map_title = f"{t('margin')} Castillo − Fujimori ({t('second_round')})"
-
-        elif mode_key == "swing":
-            color_col = "swing"
-            color_label = f"{t('swing')} (pp)"
-            abs_max = float(plot_df["swing"].abs().quantile(0.98))
-            colorscale = [
-                [0.0, "#b5179e"],
-                [0.5, "#f5f5f5"],
-                [1.0, PARTY_COLORS["PL"]],
-            ]
-            range_color = [-abs_max, abs_max]
-            categorical = False
-            color_map = None
-            map_title = f"{t('swing')} Castillo (R1→R2)"
 
     else:  # R1
         if mode_key == "winner":
@@ -3268,16 +3382,16 @@ def main():
             bivariate_sec_col: ":.2f",
             "_bv_class": False,
         }
+    elif is_r2 and not overlay_col:
+        hover_extra = {
+            f"r2_pct_{r2_ka}": ":.1f",
+            f"r2_pct_{r2_kb}": ":.1f",
+            "r2_margin": ":.1f",
+        }
     elif election_year == "2026" and not overlay_col:
         hover_extra = {
             "r1_winner": True,
             "r1_winner_pct": ":.1f",
-        }
-    elif is_r2 and not overlay_col:
-        hover_extra = {
-            "r2_pct_castillo": ":.1f",
-            "r2_pct_fujimori": ":.1f",
-            "r2_margin": ":.1f",
         }
     elif not is_r2 and not overlay_col:
         hover_extra = {
@@ -3310,7 +3424,7 @@ def main():
     # ══ MAP TAB ═══════════════════════════════════════════════════════════════
     if active_view == t("tab_map"):
         # Headline stats strip
-        show_national_totals(df, election_year=election_year)
+        show_national_totals(df, election_year=election_year, is_r2=is_r2)
         unit_plural = {"distrito": t("distritos"), "provincia": t("provincias"),
                        "departamento": t("departamentos")}[level_key]
         repr_tag = t("bubbles") if representation == t("bubbles") else t("choropleth")
@@ -3465,7 +3579,7 @@ def main():
 
     # ══ SCATTER TAB ═══════════════════════════════════════════════════════════
     elif active_view == t("tab_corr"):
-        show_scatter(df, level_key=level_key)
+        show_scatter(df, level_key=level_key, election_year=election_year)
 
     # ══ DATA TAB ══════════════════════════════════════════════════════════════
     elif active_view == t("tab_data"):
@@ -3487,9 +3601,10 @@ def main():
 
         show_cols = ["ubigeo", "DEPARTAMENTO", "PROVINCIA", "DISTRITO"]
         if _g_r2 in col_groups:
-            show_cols += ["r2_pct_castillo", "r2_pct_fujimori", "r2_margin", "r2_winner", "swing"]
+            show_cols += [f"r2_pct_{r2_ka}", f"r2_pct_{r2_kb}", "r2_margin", "r2_winner", "swing"]
         if _g_r1 in col_groups:
-            show_cols += [f"r1_pct_{a}" for a in CANDIDATES_R1] + ["r1_winner", "r1_winner_pct"]
+            _r1_cands = CANDIDATES_2026_R1 if election_year == "2026" else CANDIDATES_R1
+            show_cols += [f"r1_pct_{a}" for a in _r1_cands] + ["r1_winner", "r1_winner_pct"]
         if _g_cen in col_groups:
             show_cols += [c for c in CENSUS_VARS if c in df.columns]
         if _g_con in col_groups:
@@ -3514,6 +3629,7 @@ def main():
                 "ubigeo": st.column_config.TextColumn("UBIGEO", width="small"),
                 "r2_pct_castillo": st.column_config.NumberColumn("Castillo %", format="%.1f"),
                 "r2_pct_fujimori": st.column_config.NumberColumn("Fujimori %", format="%.1f"),
+                "r2_pct_sanchez":  st.column_config.NumberColumn("Sánchez %", format="%.1f"),
                 "r2_margin":       st.column_config.NumberColumn("Margen", format="%.1f"),
                 "r2_winner":       st.column_config.TextColumn("Ganador"),
                 "swing":           st.column_config.NumberColumn("Swing", format="%+.1f"),
@@ -3523,7 +3639,7 @@ def main():
 
         csv = table_df.to_csv(index=False).encode("utf-8")
         st.download_button("⬇️ Descargar CSV", csv,
-                           file_name=f"peru2021_{level_key}s.csv", mime="text/csv")
+                           file_name=f"peru{election_year}_{level_key}s.csv", mime="text/csv")
 
     # ══ REALIGNMENT TAB ════════════════════════════════════════════════════════
     elif active_view == t("tab_realign"):

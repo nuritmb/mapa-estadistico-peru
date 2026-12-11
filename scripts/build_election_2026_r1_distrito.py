@@ -173,49 +173,18 @@ for col in party_cols:
 cand_cols = party_cols
 out["r1_winner"] = out[cand_cols].idxmax(axis=1).str.replace("r1_", "", regex=False)
 
-# ── Attach place names via existing ubigeo lookup ─────────────────────────────
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-DATA = ROOT / "data"
+# ── Attach place names from ONPE's own place list ────────────────────────────
+# ONPE's ubigeos are RENIEC codes. An earlier version looked names up in the
+# INEI-keyed census, which mislabeled every department from Cusco onward
+# (e.g. Callao's votes as "Tumbes"). See scripts/onpe_places.py.
+from onpe_places import load_onpe_places
 
-geo_src = DATA / "census_master_distrito.csv"
-if geo_src.exists():
-    geo = pd.read_csv(geo_src, dtype={"ubigeo": str},
-                      usecols=["ubigeo", "departamento", "provincia", "distrito"])
-    geo["ubigeo"] = geo["ubigeo"].str.zfill(6)
-    geo = geo.rename(columns={"departamento": "DEPARTAMENTO",
-                               "provincia":    "PROVINCIA",
-                               "distrito":     "DISTRITO"})
-    out = geo.merge(out, on="ubigeo", how="right")
-    n_matched = out["DISTRITO"].notna().sum()
-    print(f"  Census matched {n_matched:,} / {len(out):,} districts")
-else:
-    print(f"  WARNING: {geo_src} not found — no place names from census")
+DATA = Path(__file__).resolve().parent.parent / "data"
 
-# Fill remaining names from ubigeos_peru package
-try:
-    import json as _json
-    import ubigeos_peru as _up
-    _pkg = Path(_up.__file__).parent / "resources"
-    _dist_names = _json.loads((_pkg / "distritos.json").read_text())["inei"]
-    _prov_names = _json.loads((_pkg / "provincias.json").read_text())["inei"]
-    _dep_names  = _json.loads((_pkg / "departamentos.json").read_text())["inei"]
-
-    def _fill(row):
-        if pd.notna(row.get("DISTRITO")):
-            return row
-        ubi = str(row["ubigeo"]).zfill(6)
-        row["DISTRITO"]     = _dist_names.get(ubi, np.nan)
-        row["PROVINCIA"]    = _prov_names.get(ubi[:4], np.nan)
-        row["DEPARTAMENTO"] = _dep_names.get(ubi[:2], np.nan)
-        return row
-
-    before = out["DISTRITO"].notna().sum()
-    out = out.apply(_fill, axis=1)
-    after = out["DISTRITO"].notna().sum()
-    print(f"  ubigeos_peru filled {after - before:,} more → {after:,} total with names")
-except Exception as e:
-    print(f"  ubigeos_peru fallback skipped: {e}")
+out["ubigeo"] = out["ubigeo"].str.zfill(6)
+out = load_onpe_places().merge(out, on="ubigeo", how="right")
+n_named = out["DISTRITO"].notna().sum()
+print(f"  Named {n_named:,} / {len(out):,} districts from ONPE's place list")
 
 # ── Save ──────────────────────────────────────────────────────────────────────
 out["ubigeo"] = out["ubigeo"].str.zfill(6)

@@ -1,6 +1,6 @@
 # Mapa Estadístico Perú — Methodology & Data Provenance
 
-Last updated: 2026-06-04  
+Last updated: 2026-12-11  
 For future agents: read this before touching any data pipeline or app code.
 
 ---
@@ -82,25 +82,28 @@ UPP=Vega, RP=López Aliaga, RUNA=Gálvez, SP=Salaverry, PL=Castillo,
 DD=Alcántara, APP=Acuña
 ```
 
-### 3d. 2026 election data (R1 only)
+### 3d. 2026 election data (R1 + R2)
 
-`data/election_2026_r1_distrito.csv` — first-round results, April 12 2026, 100% of actas.
+| File | Election | Built by | Source |
+|---|---|---|---|
+| `data/election_2026_r1_distrito.csv` | 1st round, April 12 2026 | `scripts/build_election_2026_r1_distrito.py` | `oscarzamora/onpeescraper` (GitHub): mesa-level scrape of ONPE's results API, 92,766 / 92,766 mesas *Contabilizada* |
+| `data/election_2026_r2_distrito.csv` | Runoff, June 7 2026 | `scripts/build_election_2026_r2_distrito.py` | `oscarzamora/onpe-scraper-2026-2` (GitHub, MIT), pinned to its final commit `f8c62fe`: 92,766 / 92,766 mesas *Contabilizada*, closed 2026-06-29 |
 
-Built by `scripts/build_election_2026_r1_distrito.py`. Source: `oscarzamora/onpeescraper` (GitHub) — mesa-level scrape of ONPE's official results portal, 92,766 mesas, 0 pending.
+ONPE's official results sites are gone (`resultadosegundavuelta.onpe.gob.pe` no longer resolves) or behind a bot challenge, and ONPE had not published 2026 mesa-level files on datosabiertos.gob.pe as of 2026-12-11. Both scrapers are the same author's; the R1 CSV was re-checked on 2026-12-11 and matches its source vote for vote.
 
-Uses **INEI ubigeo codes** (no RENIEC remapping needed).
+**Codes and names.** Both CSVs keep **ONPE's own ubigeos (RENIEC codes)**; `load_data_2026()` remaps them to INEI (see §8). Place names come from ONPE's own place list (`output/ubicaciones.txt` in the runoff repo, via `scripts/onpe_places.py`), keyed by ONPE code. Before 2026-12-11 the R1 script looked names up by RENIEC code in the INEI-keyed census, which mislabeled 1,176 of 1,892 domestic districts (e.g. Callao's votes as "Tumbes"); numbers were unaffected.
 
-Key columns: `r1_{ABBR}` (raw votes), `r1_pct_{ABBR}` (% of valid), `r1_total_valid`, `r1_blank`, `r1_null`, `r1_winner`.
+R1 key columns: `r1_{ABBR}` (raw votes), `r1_pct_{ABBR}` (% of valid), `r1_total_valid`, `r1_blank`, `r1_null`, `r1_winner`. Verified national totals: FP 17.18%, JxP 12.03%, RP 11.90%.
 
-Verified national totals: FP 17.18%, JxP 12.03%, RP 11.90%.
+R2 key columns: `r2_fujimori`, `r2_sanchez`, `r2_total_valid`, `r2_blank`, `r2_null`, `r2_electores`, `r2_emitidos`, `r2_n_mesas`, `r2_pct_fujimori`, `r2_pct_sanchez`, `r2_margin` (**Sánchez − Fujimori**, pp, same orientation as 2021's Castillo − Fujimori), `r2_winner`. The app adds `swing` = Sánchez R2% − Sánchez's R1% (`r1_pct_JxP`).
 
-2026 R1 party abbreviations (main):
+R2 verification against ONPE's national totals (incl. abroad): Fujimori 9,223,397 (ONPE 9,223,396), Sánchez 9,173,739 (ONPE 9,173,755); 50.135% vs 49.865%, matching ONPE to 3 decimals. **Domestic-only** (what the app shows, since it maps districts): Sánchez 50.09%, Fujimori 49.91%, i.e. Fujimori's win came from votes cast abroad. The app's headline strip says so in a caption.
+
+2026 R1 party abbreviations (main; `CANDIDATES_2026_R1` in `app.py` is the source of truth):
 ```
 FP=Fujimori, JxP=Sánchez, RP=López Aliaga, APP=Acuña,
-AN=Boluarte (Nicanor), Obras=Belmont, PBG=Forsyth
+AN=López-Chau, Obras=Belmont, PBG=Nieto
 ```
-
-**Coverage caveat**: 1,109 of 2,089 election districts overlap the INEI GeoJSON. The remaining ~980 districts use RENIEC sub-codes for Lima/Callao and have no polygon. This is a known structural issue, not a data error.
 
 ### 3e. Conflict data
 
@@ -168,6 +171,9 @@ python scripts/build_aggregated_geojsons.py
 
 # 6. Build 2026 R1 election CSV from ONPE scraper
 python scripts/build_election_2026_r1_distrito.py
+
+# 7. Build 2026 R2 (runoff) election CSV from ONPE scraper
+python scripts/build_election_2026_r2_distrito.py
 ```
 
 ---
@@ -240,9 +246,9 @@ user's own corrections (logged below).
 
 ## 8. Known open issues
 
-- **Lima/Callao RENIEC codes — RESOLVED**: both `load_data()` and `load_data_2026()` now remap election ubigeos RENIEC→INEI via the census `reniec` column, so ~1,874 districts (29.4M people) match the GeoJSON. `load_data_2026()` also dedupes the 2 RENIEC→INEI collisions (keeps the larger-vote row). The only remaining unmatched rows are the ~12 genuinely new post-2017 districts (next bullet).
+- **Lima/Callao RENIEC codes — RESOLVED**: both `load_data()` and `load_data_2026()` remap election ubigeos RENIEC→INEI via the census `reniec` column, so ~1,874 districts (29.4M people) match the GeoJSON.
+- **2026 codes the census can't place — RESOLVED 2026-12-11**: `_complete_crosswalk()` in `app.py` matches them by ONPE name against the INEI 2023 GeoJSON (Alto Trujillo → 130112; San Antonio, Moquegua → 180107), or, with no polygon, parks them in their INEI province as `<prov>99` (Santa Rosa de Loreto → 160499: counts in province/department totals, not drawn at district level). Before this, Alto Trujillo's RENIEC code 120113 collided with Cullhuas (INEI 120113) and the dedupe overwrote Cullhuas with Alto Trujillo's results. All 1,892 domestic 2026 districts now have distinct INEI codes. Also fixed the census row for San Antonio (Moquegua), whose INEI `ubigeo` was stored as `000nan`.
 - **New 2026 domestic districts** (~15 genuinely new districts created between 2021 and 2026): no 2021 election data. Imputation via point-in-polygon against the 2021 district layer would assign each new district's results to its parent.
-- **2026 R2 data**: second round is June 7 2026. Once ONPE publishes results, run `build_election_2026_r1_distrito.py` variant for R2 and extend the app.
 - **Province/dept GeoJSONs**: still use 2017-era aggregation. Rebuilding from the 2023 district layer would pick up the 17 new districts.
 
 ---
