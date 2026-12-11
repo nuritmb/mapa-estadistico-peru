@@ -111,9 +111,20 @@ AN=López-Chau, Obras=Belmont, PBG=Nieto
 
 Key columns: `cvr_deaths`, `cvr_events`, `cvr_guerr_8088`, `cvr_guerr_8900`, `cvr_state_8088`, `cvr_state_8900`, `emergency_zone_1990`, `guerrilla_presence`, `marxist_vote_1980`, `illiteracy_1972`. No build script for this file is in the repo.
 
+**Source.** The columns come from the same Dataverse replication file as the land-reform data (`Peru_LR.dta`, 1,571 districts on 1975 boundaries; codebook in `dataverse_files/Codebook for Peru_LR.pdf`): `deaths`, `totalevents`, `per1guerrdeaths`, `ez1990`, `marxistleft`, `illiterate_pc_1972`, `population_1972ths`, `inside_mita`, etc. Every directly measured row that matches a source code (1,455 of 1,571; the rest carry different codes) is identical to the source.
+
 **Units.** `cvr_deaths` and `cvr_events` are **counts**, not per-capita rates (integers in every directly measured row; Huanta has 1,981 deaths). Until 2026-12-11 the app labeled deaths "per cápita" and averaged them by population at province/department level. `cvr_guerr_*` / `cvr_state_*` are inferred to be **deaths attributed to guerrillas / to state agents** by period: they are integer counts, in every direct row they sum to ≤ `cvr_deaths`, and nationally they total 19,739, more than the 12,283 events.
 
-**Imputation.** Districts that don't match a 1975 district get values from their 1975 parent(s) (`conflict_imputed`, `conflict_n_parents`, `conflict_parent_ubigeos`, "|"-separated). With one parent the row is an exact **copy** of the parent's values, so a count shows up in full both in the parent's successor and in every district split from it (e.g. San Pedro de Putina Punco carries San Juan del Oro's 1 death / 10 events). Rows with 2–4 parents hold fractional blends (46 rows, 2,566 deaths) whose method can't be traced without the 1975 source data.
+**Imputation.** Districts that don't match a 1975 district get values from their 1975 parent(s) (`conflict_imputed`, `conflict_n_parents`, `conflict_parent_ubigeos`, "|"-separated). With one parent the row is an exact **copy** of the parent's values, so a count shows up in full both in the parent's successor and in every district split from it (e.g. San Pedro de Putina Punco carries San Juan del Oro's 1 death / 10 events). Rows with 2–4 parents (46 rows, 2,566 deaths) are **weighted averages** of their parents, with weights summing to 1; the binary columns (emergency zone, guerrilla presence, mita) are that average rounded to 0/1. Recovered exactly from the data (least squares, residual ~1e-12); the weights are probably area shares, but the step that made them isn't in the repo.
+
+**Missing data** (fixed 2026-12-11 by `scripts/fix_conflict_missing.py`, a one-off). The imputation counted a parent with no source row as all zeros. As a result:
+- **154 districts whose parents all lack source data were all zeros**: 0 deaths, not in the emergency zone, 0% illiteracy, 1972 population 0. They are now missing on every column. Two provinces have no data in any district, Condorcanqui (Amazonas) and Yunguyo (Puno), and now show no data instead of 0 deaths.
+- **23 blends mixed parents with and without data**, so their rates were diluted (e.g. Aramango, 6% illiteracy in 1972). Where parents with data carry at least half the weight (9 rows), rates and indicators are recomputed over those parents; below half (14 rows), they are missing. Counts are left as they were, so they understate.
+- **Musga** (021308): 1972 illiteracy is 5.19 in the source, impossible for a share (likely 0.519; its 1961 value is 0.81). Now missing.
+- **Fitzcarrald** (170202): 1972 population is 0 in the source. Now missing; its CVR values are kept.
+- The 18 directly measured districts with a 1980 Marxist vote of exactly 0 are zeros in the source and were left as they are.
+
+Totals didn't change (the zeros added nothing), but averages, correlations and maps of these columns did. Sums over a province or department where every district is missing are now missing, not 0 (`aggregate_to_level`).
 
 **Totals count each 1975 district once** (`_add_count_weights()` in `app.py`): single-parent copies of a district already in the frame get weight 0 in province/department sums; multi-parent blends keep weight 1. National totals: 24,610 deaths and 13,972 events (directly measured rows alone: 22,044 and 12,283; before this fix the sums were 36,473 and 22,725). District-level values are unchanged and still flagged as imputed.
 
@@ -203,6 +214,9 @@ python scripts/build_election_2026_r2_distrito.py
 # 8. REINFO counts by district (needs `requests`, `truststore`: INGEMMET's
 #    server omits its intermediate certificate; truststore verifies via the OS)
 python scripts/build_reinfo_distrito.py
+
+# One-off, already applied to data/conflict_distrito.csv (refuses to rerun):
+# python scripts/fix_conflict_missing.py
 ```
 
 ---

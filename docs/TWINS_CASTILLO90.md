@@ -45,7 +45,7 @@ Bins were chosen for coverage only, before looking at the outcome. A 5-point pov
 9. Change in runoff blank + null share (points)
 10. Altitude of the district capital
 
-Items 3–5 are on 1975 district boundaries: districts created later carry their parent's values. Items 7–9 describe the 2026 election itself, so they show *how* a shift happened rather than *why*.
+Items 3–5 are on 1975 district boundaries: districts created later carry their parent's values, and are missing when the parent has no data in the source (28 of the 249 districts for CVR deaths; see `METHODOLOGY.md` §3e). Items 7–9 describe the 2026 election itself, so they show *how* a shift happened rather than *why*.
 
 **Tests.**
 - *Main:* shift regressed on one factor at a time, comparing only districts within the same matched set (set fixed effects). Weighted by 1/noise² so tiny districts count less; standard errors clustered by set.
@@ -62,8 +62,8 @@ Effect = change in the shift toward Fujimori (points) for one standard deviation
 |---|---|---|---|---|---|---|
 | REINFO per 1,000 (log) | −0.42 | 0.30 | −0.77 | 0.25 | −0.77 | 0.012 |
 | Any REINFO | −0.19 | 0.60 | −0.03 | 0.97 | −0.24 | 0.47 |
-| CVR deaths (log) | +0.36 | 0.53 | +0.05 | 0.93 | −0.50 | 0.11 |
-| Emergency zone 1990 | −0.29 | 0.60 | −0.63 | 0.35 | −0.51 | 0.11 |
+| CVR deaths (log) | −0.07 | 0.89 | −0.30 | 0.60 | −0.54 | 0.11 |
+| Emergency zone 1990 | −0.37 | 0.49 | −1.21 | 0.22 | −0.33 | 0.38 |
 | Land reform per capita | +0.26 | 0.37 | +0.40 | <0.001 | +0.06 | 0.37 |
 | Castillo R1 2021 | −0.46 | 0.62 | −1.50 | 0.24 | −0.32 | 0.40 |
 | Sánchez R1 2026 | −0.48 | 0.46 | −0.84 | 0.53 | +0.05 | 0.90 |
@@ -71,7 +71,7 @@ Effect = change in the shift toward Fujimori (points) for one standard deviation
 | Change in blank + null | +0.49 | 0.47 | −0.03 | 0.97 | +0.22 | 0.50 |
 | Altitude | +0.25 | 0.75 | +0.98 | 0.38 | +0.15 | 0.72 |
 
-A factor can only be compared in sets where it varies: REINFO per 1,000 uses 39 sets, CVR deaths 35, any REINFO 27, emergency zone and land reform 24; the rest use all 48.
+A factor can only be compared in sets where it varies: REINFO per 1,000 uses 39 sets, CVR deaths 31, any REINFO 27, land reform 24, emergency zone 17; the rest use all 48.
 
 **Reading:**
 - **REINFO** has the same sign in all three versions and matches the national pattern (within provinces nationally: about −1 point per log unit, p = 0.001). It is small here, and only the nearest-neighbor version gets close to the bar. The national association doesn't clearly hold up *inside* Castillo's strongholds.
@@ -107,7 +107,7 @@ Region isn't matched, so cross-department pairs mix local differences with regio
 
 ### Profiles of the top pairs
 
-\* = 1975-boundary data (copied from the parent district where imputed).
+\* = 1975-boundary data (copied from the parent district where imputed; "no data" where the parent has none).
 
 **Huasmín vs. Sallique (Cajamarca)**: near-identical, poor (76%), rural, Spanish-speaking, both 86.5-point Castillo margins in 2021.
 
@@ -142,11 +142,11 @@ The heavy-mining district barely moved; the one with almost no mining moved 22 p
 |---|---|---|
 | Shift toward Fujimori | +12.7 | +5.9 |
 | Valid votes 2026 | 9,944 | 5,453 |
-| CVR deaths\* / emergency zone 1990\* | 238 / yes | 0 / no |
+| CVR deaths\* / emergency zone 1990\* | 238 / yes | no data |
 | Castillo R1 2021 / Sánchez R1 2026 | 66.4% / 50.0% | 62.9% / 50.5% |
 | REINFO registrations | 1 | 5 |
 
-The district hit hard by the armed conflict moved more toward Fujimori. This is one pair; across all sets CVR deaths show no consistent pattern.
+Vinchos was hit hard by the armed conflict; Colquepata's 1975 parent district has no conflict data, so the pair can't be compared on it. Across all sets CVR deaths show no consistent pattern.
 
 **Ponto (Huari, Áncash) vs. Pampamarca (Huánuco) and Santa Rosa (Grau, Apurímac)**:
 
@@ -177,7 +177,7 @@ Ponto and Rapayan are both in **Huari province (Áncash)** and are among the fiv
 - **Small sample.** 118 matched districts in 48 sets; effects of ~1 point per SD can't be detected reliably at this size.
 - **Coarse matching.** Twins share bins, not exact values (e.g. poverty 40% and 49.9% can be twins).
 - **REINFO** counts where a mining operation is declared, not where miners live or vote.
-- **CVR and land-reform values** are on 1975 boundaries; for districts created later they're the parent's values.
+- **CVR and land-reform values** are on 1975 boundaries; for districts created later they're the parent's values, or missing where the parent isn't in the source. An earlier version of this report (same day) counted those as zeros; correcting it changed the CVR and emergency-zone rows above but none of the conclusions.
 - **Noise** uses a binomial benchmark; real vote counts don't come from random sampling, so treat "× noise" as a yardstick.
 
 ## Possible next steps

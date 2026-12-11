@@ -1831,7 +1831,11 @@ def aggregate_to_level(df: pd.DataFrame, level: str) -> pd.DataFrame:
                         + list(_SUM_COLS_BLOCS))
         for col in dict.fromkeys(all_sum_cols):
             if col in g.columns:
-                vals = pd.to_numeric(g[col], errors="coerce").fillna(0)
+                raw = pd.to_numeric(g[col], errors="coerce")
+                if raw.isna().all():          # no data in any district → no data, not 0
+                    row[col] = np.nan
+                    continue
+                vals = raw.fillna(0)
                 wcol = _COUNT_WEIGHT_COL.get(col)
                 if wcol and wcol in g.columns:
                     vals = vals * g[wcol].fillna(1)
@@ -2525,9 +2529,14 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
         _d = float(row["cvr_deaths"])
         c1.metric(t("cvr_deaths_label"), f"{_d:,.0f}" if _d.is_integer() else f"{_d:,.1f}")
         c2.metric(t("violent_events"), f"{row['cvr_events']:.1f}")
-        c3.metric(t("emergency_zone"), t("yes") if row.get("emergency_zone_1990", 0) == 1 else "No")
+        _ez = row.get("emergency_zone_1990", np.nan)
+        c3.metric(t("emergency_zone"), "—" if pd.isna(_ez) else (t("yes") if _ez == 1 else "No"))
         if row.get("imputed", False):
-            st.caption(t("conflict_imputed_cap").format(n=int(row.get("n_parents", 1))))
+            # conflict_n_parents counts 1975 parents for a district; for an
+            # aggregate row it counts imputed districts, so keep the old 1 there
+            _is_district = not str(row.get("ubigeo", "")).endswith("00")
+            _n = row.get("conflict_n_parents", 1) if _is_district else 1
+            st.caption(t("conflict_imputed_cap").format(n=int(_n) if pd.notna(_n) else 1))
 
     # ── Mining (REINFO) ──
     if not pd.isna(row.get("reinfo_n", np.nan)):
