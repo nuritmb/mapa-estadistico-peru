@@ -290,12 +290,14 @@ REINFO_VARS = {
 }
 
 CONFLICT_VARS = {
-    "cvr_deaths":          "Muertes CVR (per cápita)",
-    "cvr_events":          "Eventos violentos CVR",
-    "cvr_guerr_8088":      "Guerrilla 1980-88",
-    "cvr_guerr_8900":      "Guerrilla 1989-00",
-    "cvr_state_8088":      "Violencia estatal 1980-88",
-    "cvr_state_8900":      "Violencia estatal 1989-00",
+    # CVR columns are COUNTS (not per capita). guerr/state = deaths attributed
+    # to guerrillas / state agents by period (they sum to ≤ cvr_deaths).
+    "cvr_deaths":          "Muertes CVR (número)",
+    "cvr_events":          "Eventos violentos CVR (número)",
+    "cvr_guerr_8088":      "Muertes atribuidas a la guerrilla 1980-88",
+    "cvr_guerr_8900":      "Muertes atribuidas a la guerrilla 1989-00",
+    "cvr_state_8088":      "Muertes atribuidas al Estado 1980-88",
+    "cvr_state_8900":      "Muertes atribuidas al Estado 1989-00",
     "emergency_zone_1990": "Zona de emergencia 1990",
     "guerrilla_presence":  "Presencia guerrillera",
     "marxist_vote_1980":   "Voto marxista 1980",
@@ -483,6 +485,18 @@ STRINGS = {
                "closest category."),
     },
     "shift_flip_fp":        {"es": "Pasó de la izquierda a Fujimori",    "en": "Flipped from the left to Fujimori"},
+    "margin_2021_ctrl":     {"es": "Margen izquierda − Fujimori, 2ª v. 2021 (pp)",
+                             "en": "Left − Fujimori margin, 2021 runoff (pp)"},
+    "shift_scatter_note":   {
+        "es": ("**Giro hacia Fujimori** = margen (izquierda − Fujimori) de 2021 menos el de 2026, "
+               "en la 2ª vuelta; positivo = se movió hacia Fujimori. Donde la izquierda sacó "
+               "márgenes extremos en 2021 había más espacio para bajar: conviene agregar "
+               "*Margen izquierda − Fujimori, 2ª v. 2021* en «Controlar por»."),
+        "en": ("**Shift toward Fujimori** = runoff margin (left − Fujimori) in 2021 minus 2026; "
+               "positive = moved toward Fujimori. Where the left won by extreme margins in 2021 "
+               "there was more room to fall: consider adding *Left − Fujimori margin, 2021 "
+               "runoff* under “Control for”."),
+    },
     "shift_fp_more":        {"es": "Fujimori ganó ambas, por más",       "en": "Fujimori won both, by more"},
     "shift_left_less":      {"es": "Izquierda ganó ambas, por menos",    "en": "Left won both, by less"},
     "shift_fp_less":        {"es": "Fujimori ganó ambas, por menos",     "en": "Fujimori won both, by less"},
@@ -627,7 +641,7 @@ STRINGS = {
         "en": ("REINFO: active registrations as of {date}, counted where the mining operation "
                "is declared, not where the miner lives. Source: INGEMMET / MINEM."),
     },
-    "cvr_deaths_label":     {"es": "Muertes CVR (per cápita)",           "en": "CVR deaths (per capita)"},
+    "cvr_deaths_label":     {"es": "Muertes CVR",                        "en": "CVR deaths"},
     "violent_events":       {"es": "Eventos violentos",                  "en": "Violent events"},
     "emergency_zone":       {"es": "Zona de emergencia 1990",            "en": "Emergency zone 1990"},
     "yes":                  {"es": "Sí",                                 "en": "Yes"},
@@ -1056,12 +1070,12 @@ _CENSUS_VARS_EN = {
     "pob_densidad_2020":       "Population density (hab/km²)",
 }
 _CONFLICT_VARS_EN = {
-    "cvr_deaths":          "CVR deaths (per capita)",
-    "cvr_events":          "CVR violent events",
-    "cvr_guerr_8088":      "Guerrilla 1980–88",
-    "cvr_guerr_8900":      "Guerrilla 1989–00",
-    "cvr_state_8088":      "State violence 1980–88",
-    "cvr_state_8900":      "State violence 1989–00",
+    "cvr_deaths":          "CVR deaths (count)",
+    "cvr_events":          "CVR violent events (count)",
+    "cvr_guerr_8088":      "Deaths attributed to guerrillas 1980–88",
+    "cvr_guerr_8900":      "Deaths attributed to guerrillas 1989–00",
+    "cvr_state_8088":      "Deaths attributed to the state 1980–88",
+    "cvr_state_8900":      "Deaths attributed to the state 1989–00",
     "emergency_zone_1990": "Emergency zone 1990",
     "guerrilla_presence":  "Guerrilla presence",
     "marxist_vote_1980":   "Marxist vote 1980",
@@ -1119,6 +1133,7 @@ _ELECTION_VARS_EN = {
     "r1_pct_APP":       "Acuña 1st round (%)",
     "r1_pct_JP":        "V. Mendoza 1st round (%)",
     "r1_winner_pct":    "Winner 1st round (%)",
+    "r2_shift_fp":      "Shift toward Fujimori, runoff 2021→2026 (pp)",
 }
 _ELECTION_VARS_2026_EN = {
     "r2_pct_sanchez":   "Sánchez 2nd round (%)",
@@ -1133,6 +1148,7 @@ _ELECTION_VARS_2026_EN = {
     "r1_pct_PBG":       "Nieto 1st round (%)",
     "r1_pct_APP":       "Acuña 1st round (%)",
     "r1_winner_pct":    "Winner 1st round (%)",
+    "r2_shift_fp":      "Shift toward Fujimori, runoff 2021→2026 (pp)",
 }
 def election_labels(election_year: str = "2021") -> dict:
     if election_year == "2026":
@@ -1178,6 +1194,7 @@ ELECTION_VARS = {
     "r1_pct_APP":       "Acuña 1ª vuelta (%)",
     "r1_pct_JP":        "V. Mendoza 1ª vuelta (%)",
     "r1_winner_pct":    "Ganador 1ª vuelta (%)",
+    "r2_shift_fp":      "Giro hacia Fujimori, 2ª v. 2021→2026 (pp)",
 }
 ELECTION_VARS_2026 = {
     "r2_pct_sanchez":   "Sánchez 2ª vuelta (%)",
@@ -1192,6 +1209,7 @@ ELECTION_VARS_2026 = {
     "r1_pct_PBG":       "Nieto 1ª vuelta (%)",
     "r1_pct_APP":       "Acuña 1ª vuelta (%)",
     "r1_winner_pct":    "Ganador 1ª vuelta (%)",
+    "r2_shift_fp":      "Giro hacia Fujimori, 2ª v. 2021→2026 (pp)",
 }
 
 # ─── Data loading ─────────────────────────────────────────────────────────────
@@ -1282,6 +1300,7 @@ def load_data():
     if not lr.empty:
         df = df.merge(lr, on="ubigeo", how="left")
     df = _merge_reinfo(df)
+    df = _add_count_weights(df)
 
     # Legacy alias: earlier code references `imputed` assuming it means the
     # conflict flag. Keep it as a mirror of `conflict_imputed`.
@@ -1373,6 +1392,39 @@ def _merge_reinfo(df: pd.DataFrame) -> pd.DataFrame:
     pop = pd.to_numeric(df["total_pop"], errors="coerce").replace(0, np.nan)
     df["reinfo_per_1k"] = df["reinfo_n"] / pop * 1000
     df.loc[df["reinfo_n"] == 0, "reinfo_per_1k"] = 0.0   # 0 even where 2017 pop is unknown
+    return df
+
+
+def _add_count_weights(df: pd.DataFrame) -> pd.DataFrame:
+    """Mark which rows carry an imputed count into province/department sums.
+
+    Conflict (CVR) and land-reform data are on 1975 districts. A district
+    created later inherits its 1975 parent's values — for counts, the WHOLE
+    parent count — while the parent's successor (same code) keeps it too.
+    Summing both would count the parent twice. Weight 0 = a copy of a 1975
+    district that is already counted (its direct successor is in the frame,
+    or an earlier copy was kept); weight 1 = count it.
+    Multi-parent conflict rows are blends of several 1975 districts, already
+    fractional, so they keep weight 1 (their source isn't in this repo).
+    """
+    def weights(imputed, parent, n_parents=None):
+        imputed = imputed.fillna(False).astype(bool)
+        single = imputed if n_parents is None else imputed & (n_parents == 1)
+        direct_codes = set(df.loc[~imputed, "ubigeo"])
+        w = pd.Series(1.0, index=df.index)
+        is_copy = single & parent.isin(direct_codes)
+        orphan = single & ~parent.isin(direct_codes)
+        w[is_copy] = 0.0
+        w[orphan & parent.duplicated(keep="first")] = 0.0
+        return w
+
+    if "conflict_imputed" in df.columns:
+        df["conflict_count_w"] = weights(
+            df["conflict_imputed"], df["conflict_parent_ubigeos"].astype(str),
+            df["conflict_n_parents"])
+    if "lr_imputed" in df.columns:
+        par = df["lr_parent_ubigeo"].astype(str).str.split(".").str[0].str.zfill(6)
+        df["lr_count_w"] = weights(df["lr_imputed"], par)
     return df
 
 
@@ -1509,6 +1561,7 @@ def load_data_2026():
     if not lr.empty:
         df = df.merge(lr, on="ubigeo", how="left")
     df = _merge_reinfo(df)
+    df = _add_count_weights(df)
 
     if "conflict_imputed" in df.columns:
         df["imputed"] = df["conflict_imputed"]
@@ -1686,8 +1739,7 @@ _POP_WEIGHTED_COLS = [
     "altitude", "pob_densidad_2020",
     "latitude", "longitude",
     # Conflict rates
-    "cvr_deaths", "cvr_guerr_8088", "cvr_guerr_8900",
-    "cvr_state_8088", "cvr_state_8900",
+    # (CVR death counts moved to _SUM_COLS_CVR: they are counts, not rates)
     "emergency_zone_1990", "guerrilla_presence",
     "marxist_vote_1980", "illiteracy_1972",
     # Land reform rates (per cápita / normalized / log — all population-weighted)
@@ -1698,6 +1750,15 @@ _POP_WEIGHTED_COLS = [
 
 # Hectares redistributed is a raw count → SUM, not pop-weighted.
 _SUM_COLS_LR = ["prop_ha_ths"]
+# CVR deaths / events are counts → SUM.
+_SUM_COLS_CVR = ["cvr_deaths", "cvr_events", "cvr_guerr_8088", "cvr_guerr_8900",
+                 "cvr_state_8088", "cvr_state_8900"]
+# Counts that imputation copies from a 1975 parent district into the districts
+# split from it. When summing, each row is multiplied by its weight column so
+# every 1975 district is counted once (see _add_count_weights).
+_COUNT_WEIGHT_COL = {**{c: "conflict_count_w" for c in _SUM_COLS_CVR},
+                     "population_1972_thousands": "conflict_count_w",
+                     "prop_ha_ths": "lr_count_w"}
 # REINFO registrations are counts → SUM; reinfo_per_1k is recomputed after.
 _SUM_COLS_REINFO = ["reinfo_n", "reinfo_explotacion", "reinfo_beneficio",
                     "reinfo_natural", "reinfo_juridica"]
@@ -1765,11 +1826,16 @@ def aggregate_to_level(df: pd.DataFrame, level: str) -> pd.DataFrame:
             row["DISTRITO"]     = g["DEPARTAMENTO"].iloc[0]
 
         # ── Additive columns ──────────────────────────────────────────────────
-        all_sum_cols = (list(_SUM_COLS) + list(_SUM_COLS_LR) + list(_SUM_COLS_REINFO)
-                        + list(_SUM_COLS_2026) + list(_SUM_COLS_BLOCS))
-        for col in all_sum_cols:
+        all_sum_cols = (list(_SUM_COLS) + list(_SUM_COLS_LR) + list(_SUM_COLS_CVR)
+                        + list(_SUM_COLS_REINFO) + list(_SUM_COLS_2026)
+                        + list(_SUM_COLS_BLOCS))
+        for col in dict.fromkeys(all_sum_cols):
             if col in g.columns:
-                row[col] = float(g[col].fillna(0).sum())
+                vals = pd.to_numeric(g[col], errors="coerce").fillna(0)
+                wcol = _COUNT_WEIGHT_COL.get(col)
+                if wcol and wcol in g.columns:
+                    vals = vals * g[wcol].fillna(1)
+                row[col] = float(vals.sum())
 
         # ── Population-weighted columns ──────────────────────────────────────
         pop = g.get("total_pop", pd.Series(np.zeros(len(g)), index=g.index))
@@ -2456,7 +2522,8 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
     if not pd.isna(row.get("cvr_deaths", np.nan)):
         st.markdown(t("conflict_panel"))
         c1, c2, c3 = st.columns(3)
-        c1.metric(t("cvr_deaths_label"), f"{row['cvr_deaths']:.4f}")
+        _d = float(row["cvr_deaths"])
+        c1.metric(t("cvr_deaths_label"), f"{_d:,.0f}" if _d.is_integer() else f"{_d:,.1f}")
         c2.metric(t("violent_events"), f"{row['cvr_events']:.1f}")
         c3.metric(t("emergency_zone"), t("yes") if row.get("emergency_zone_1990", 0) == 1 else "No")
         if row.get("imputed", False):
@@ -2527,6 +2594,8 @@ def show_scatter(df, level_key: str = "distrito", election_year: str = "2021"):
     # That residuals-vs-residuals scatter is the "added variable plot" and it
     # shows the relationship between X and Y with the controls held constant.
     control_options = {k: v for k, v in all_x.items() if k != x_key}
+    if "r2_margin_2021" in df.columns:
+        control_options["r2_margin_2021"] = t("margin_2021_ctrl")
     control_keys = st.multiselect(
         t("control_label"),
         options=list(control_options.keys()),
@@ -2551,6 +2620,8 @@ def show_scatter(df, level_key: str = "distrito", election_year: str = "2021"):
     x_col, y_col = x_key, y_key
     x_label = all_x.get(x_key, x_key)
     y_label = all_y.get(y_key, y_key)
+    if y_key == "r2_shift_fp":
+        st.caption(t("shift_scatter_note"))
     log_notes = []
 
     if log_x:
@@ -2765,7 +2836,7 @@ def show_scatter(df, level_key: str = "distrito", election_year: str = "2021"):
         raw_r = float(np.corrcoef(x_arr, y_arr)[0, 1])
 
         # ── Added-variable plot: rx vs ry with OLS line ──────────────────────
-        ctrl_labels = ", ".join(all_x[c] for c in control_keys)
+        ctrl_labels = ", ".join(control_options.get(c, c) for c in control_keys)
         av_fig = go.Figure()
         av_fig.add_trace(go.Scatter(
             x=rx, y=ry,
@@ -3006,6 +3077,16 @@ _REALIGN_3LABELS = {
     "es": {"left": "Izquierda", "center": "Centro", "right": "Derecha"},
     "en": {"left": "Left",      "center": "Center",  "right": "Right"},
 }
+
+
+def with_runoff_shift(df: pd.DataFrame, level_key: str) -> pd.DataFrame:
+    """Attach the runoff 2021→2026 shift (r2_shift_fp, positive = toward
+    Fujimori) and the 2021 runoff margin (r2_margin_2021, left − Fujimori)
+    for this level, so they can be used in the Correlación tab."""
+    sh = load_runoff_shift(level_key)[["ubigeo", "shift_fp", "r2_margin_21"]].rename(
+        columns={"shift_fp": "r2_shift_fp", "r2_margin_21": "r2_margin_2021"})
+    df = df.drop(columns=[c for c in ("r2_shift_fp", "r2_margin_2021") if c in df.columns])
+    return df.merge(sh, on="ubigeo", how="left")
 
 
 def show_runoff_shift(level_key: str, dept_prefixes=None, center=None, zoom=None):
@@ -3261,7 +3342,7 @@ def show_realignment_scatter(merged: pd.DataFrame):
         ry = sm.OLS(d[y_key].astype(float).values, Z).fit().resid
         rx = sm.OLS(d[x_key].astype(float).values, Z).fit().resid
         partial_r = float(np.corrcoef(rx, ry)[0, 1])
-        ctrl_labels = ", ".join(all_x[c] for c in control_keys)
+        ctrl_labels = ", ".join(control_options.get(c, c) for c in control_keys)
         st.markdown(
             t("interpret_partial_tmpl").format(
                 controls=ctrl_labels, x=x_label, y=y_label,
@@ -3917,7 +3998,8 @@ def main():
 
     # ══ SCATTER TAB ═══════════════════════════════════════════════════════════
     elif active_view == t("tab_corr"):
-        show_scatter(df, level_key=level_key, election_year=election_year)
+        show_scatter(with_runoff_shift(df, level_key), level_key=level_key,
+                     election_year=election_year)
 
     # ══ DATA TAB ══════════════════════════════════════════════════════════════
     elif active_view == t("tab_data"):

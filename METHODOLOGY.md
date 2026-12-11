@@ -109,9 +109,13 @@ AN=López-Chau, Obras=Belmont, PBG=Nieto
 
 `data/conflict_distrito.csv` — CVR (Comisión de la Verdad y Reconciliación) armed conflict data, 1980–2000.
 
-Key columns: `cvr_deaths` (per capita), `cvr_events`, `emergency_zone_1990`, `guerrilla_presence`, `cvr_guerr_8088`, `cvr_state_8088`, etc.
+Key columns: `cvr_deaths`, `cvr_events`, `cvr_guerr_8088`, `cvr_guerr_8900`, `cvr_state_8088`, `cvr_state_8900`, `emergency_zone_1990`, `guerrilla_presence`, `marxist_vote_1980`, `illiteracy_1972`. No build script for this file is in the repo.
 
-Post-1975 districts have spatially-imputed values (see `imputed` / `conflict_imputed` flag). Imputation assigns the parent 1975 district's value when a current district was carved out after 1975.
+**Units.** `cvr_deaths` and `cvr_events` are **counts**, not per-capita rates (integers in every directly measured row; Huanta has 1,981 deaths). Until 2026-12-11 the app labeled deaths "per cápita" and averaged them by population at province/department level. `cvr_guerr_*` / `cvr_state_*` are inferred to be **deaths attributed to guerrillas / to state agents** by period: they are integer counts, in every direct row they sum to ≤ `cvr_deaths`, and nationally they total 19,739, more than the 12,283 events.
+
+**Imputation.** Districts that don't match a 1975 district get values from their 1975 parent(s) (`conflict_imputed`, `conflict_n_parents`, `conflict_parent_ubigeos`, "|"-separated). With one parent the row is an exact **copy** of the parent's values, so a count shows up in full both in the parent's successor and in every district split from it (e.g. San Pedro de Putina Punco carries San Juan del Oro's 1 death / 10 events). Rows with 2–4 parents hold fractional blends (46 rows, 2,566 deaths) whose method can't be traced without the 1975 source data.
+
+**Totals count each 1975 district once** (`_add_count_weights()` in `app.py`): single-parent copies of a district already in the frame get weight 0 in province/department sums; multi-parent blends keep weight 1. National totals: 24,610 deaths and 13,972 events (directly measured rows alone: 22,044 and 12,283; before this fix the sums were 36,473 and 22,725). District-level values are unchanged and still flagged as imputed.
 
 ### 3f. Land reform data
 
@@ -124,6 +128,8 @@ Coverage: 1,571 direct + 135 spatially-imputed = 1,706 / 1,874 (91%). The ~168 m
 Imputation uses point-in-polygon against `districts_1975_remake.shp` — see `scripts/impute_land_reform_coverage.py`.
 
 Key columns: `landredist_pc`, `landredist_pcprivate`, `landdist_uncult_pc`, `D_LRSurfaceArea50th`, `LRpercap_calweighted_log`, `prop_ha_ths`.
+
+Imputed rows are copies of their 1975 parent (`lr_parent_ubigeo`); all 135 parents are also in the frame, so province/department sums give the copies weight 0 (`lr_count_w`). National `prop_ha_ths` total: 19,188 (thousand ha, i.e. ~19.2M ha). **Open question:** that is about twice the ~9M ha usually cited for the Velasco reform, so `prop_ha_ths` may measure something broader (e.g. total area of affected properties). Check the upstream codebook before reading it as hectares redistributed.
 
 ### 3g. Mining formalization register (REINFO)
 
@@ -151,7 +157,7 @@ In the app (`_merge_reinfo()`): merged on INEI ubigeo; districts without a REINF
 
 | Type | Applied to | Rationale |
 |------|-----------|-----------|
-| **SUM** | Raw vote counts, `total_pop`, `cvr_events` | Additive quantities |
+| **SUM** | Raw vote counts, `total_pop`, CVR deaths/events, REINFO counts | Additive quantities. Imputed copies of 1975 counts (CVR, land-reform hectares) are summed once per 1975 district, see §3e |
 | **RECOMPUTE** | All percentages, margins, winners | Avoids Simpson's paradox — always divide summed numerator by summed denominator |
 | **POP-WEIGHTED MEAN** | Rates (poverty %, IDH, altitude, etc.) | Province % poor = Σ(district_poor_people) / Σ(district_pop) |
 
@@ -274,6 +280,8 @@ user's own corrections (logged below).
 - **Exact ties** (margin 0) go with the direction of the shift, in the closest category, and the view names them. Only case so far: Lahuaytambo (Huarochirí) 2026, 181–181.
 - District level compares 1,874 districts. Districts created since 2021 are excluded, and the districts they split from lost territory, so their shift partly reflects a boundary change. Province and department totals include every vote, so they are unaffected as long as a new district stayed inside its original province (the usual case).
 - Results (district): 1,287 of 1,874 (68.7%) moved toward Fujimori, with 52.7% of 2026 valid votes. Province: 140 of 196. Department: 19 of 25.
+- **Correlación tab:** `with_runoff_shift()` adds `r2_shift_fp` as a Y variable ("Giro hacia Fujimori, 2ª v. 2021→2026") for either election year and level, plus `r2_margin_2021` as a control. Controlling for the 2021 margin matters: the shift correlates +0.35 with it (more room to fall where the left won big).
+- Example (district, 2026-12-11): log(1 + REINFO per 1,000) vs. shift, controlling for the 2021 margin: −2.2 pp per log unit; with department fixed effects −1.5, with province fixed effects −1.0 (province-clustered p = 0.001). That is, more REINFO registration goes with a *smaller* move toward Fujimori. Ecological and not causal; REINFO counts where mining is declared, not where voters live.
 
 ---
 
