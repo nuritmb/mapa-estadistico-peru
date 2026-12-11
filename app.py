@@ -1033,6 +1033,19 @@ NODATA_LABEL = "Sin datos"  # overridden at render time via t("no_data")
 IMPUTED_MARK = "!"
 IMPUTED_COLOR = "#c0392b"  # burnt red — visible on both light & dark colorscales
 
+# Basemap: Esri "World Light Gray Base" raster tiles under a blank style.
+# Plotly's built-in "carto-positron" now gets Carto's "API KEY REQUIRED"
+# placeholder tiles; Esri's canvas tiles need no key and look almost the same.
+BASEMAP_STYLE = "white-bg"
+BASEMAP_LAYERS = [dict(
+    below="traces",
+    sourcetype="raster",
+    sourceattribution="Esri, HERE, Garmin, © OpenStreetMap contributors, "
+                      "and the GIS user community",
+    source=["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/"
+            "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+)]
+
 ELECTION_VARS = {
     "r2_pct_castillo":  "Castillo 2ª vuelta (%)",
     "r2_pct_fujimori":  "Fujimori 2ª vuelta (%)",
@@ -1764,7 +1777,7 @@ def build_map(geojson, df, color_col, color_label,
         geojson=geojson,
         locations="ubigeo",
         featureidkey="properties.UBIGEO",
-        mapbox_style="carto-positron",
+        mapbox_style=BASEMAP_STYLE,
         center=center,
         zoom=zoom,
         opacity=0.78,
@@ -1838,6 +1851,7 @@ def build_map(geojson, df, color_col, color_label,
             ))
 
     fig.update_layout(
+        mapbox_layers=BASEMAP_LAYERS,
         margin=dict(l=0, r=0, t=0, b=0),
         height=590,
         legend=dict(
@@ -1996,7 +2010,8 @@ def build_bubble_map(df, color_col, color_label,
             ))
 
     fig.update_layout(
-        mapbox_style="carto-positron",
+        mapbox_style=BASEMAP_STYLE,
+        mapbox_layers=BASEMAP_LAYERS,
         mapbox_center=center,
         mapbox_zoom=zoom,
         margin=dict(l=0, r=0, t=0, b=0),
