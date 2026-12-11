@@ -1,0 +1,274 @@
+set_no,more_to_fp,ubigeo_a,less_to_fp,ubigeo_b,shift_a,shift_b,gap_pp,noise_pp,gap_over_noise
+57,Cusco · Cusco · Cusco,080101,Cerro Colorado · Arequipa · Arequipa,040104,14.34,3.73,10.61,0.64,16.52
+29,El Porvenir · Trujillo · La Libertad,130102,Sechura · Sechura · Piura,200801,-3.26,-20.08,16.83,1.04,16.2
+57,Cusco · Cusco · Cusco,080101,Ilo · Ilo · Moquegua,180301,14.34,1.1,13.24,0.82,16.19
+29,Mi Perú · Callao · Callao,070107,Sechura · Sechura · Piura,200801,-2.23,-20.08,17.85,1.28,13.92
+2,Grocio Prado · Chincha · Ica,110206,Vista Alegre · Nasca · Ica,110305,8.62,-14.33,22.95,1.74,13.2
+29,Florencia De Mora · Trujillo · La Libertad,130103,Sechura · Sechura · Piura,200801,-4.68,-20.08,15.41,1.17,13.17
+67,Santiago · Cusco · Cusco,080106,Moquegua · Mariscal Nieto · Moquegua,180101,17.99,6.86,11.13,0.86,12.87
+57,Cusco · Cusco · Cusco,080101,Paucarpata · Arequipa · Arequipa,040112,14.34,5.95,8.39,0.68,12.42
+66,Mazan · Maynas · Loreto,160106,Sondorillo · Huancabamba · Piura,200308,20.05,-11.09,31.14,2.57,12.11
+33,San Martín De Porres · Lima · Lima,150135,Veintiséis De Octubre · Piura · Piura,200115,-2.56,-8.84,6.28,0.53,11.86
+57,Cusco · Cusco · Cusco,080101,Socabaya · Arequipa · Arequipa,040122,14.34,5.03,9.31,0.83,11.29
+69,San Jerónimo · Cusco · Cusco,080104,Coronel Gregorio Albarracín Lanchipa · Tacna · Tacna,230110,13.45,3.44,10.01,0.89,11.23
+57,Cusco · Cusco · Cusco,080101,Tambopata · Tambopata · Madre De Dios,170101,14.34,6.23,8.11,0.76,10.64
+33,San Martín De Porres · Lima · Lima,150135,Castilla · Piura · Piura,200104,-2.56,-7.92,5.36,0.51,10.58
+33,Callao · Callao · Callao,070101,Veintiséis De Octubre · Piura · Piura,200115,-3.27,-8.84,5.57,0.54,10.24
+29,Paita · Paita · Piura,200501,Sechura · Sechura · Piura,200801,-8.58,-20.08,11.5,1.12,10.24
+69,Ayacucho · Huamanga · Ayacucho,050101,Coronel Gregorio Albarracín Lanchipa · Tacna · Tacna,230110,10.61,3.44,7.17,0.72,10.02
+67,San Sebastián · Cusco · Cusco,080105,Moquegua · Mariscal Nieto · Moquegua,180101,15.26,6.86,8.41,0.87,9.67
+43,Virú · Virú · La Libertad,131201,La Arena · Piura · Piura,200109,-2.39,-14.49,12.11,1.28,9.43
+46,Wanchaq · Cusco · Cusco,080108,Miraflores · Arequipa · Arequipa,040110,12.03,2.99,9.04,0.96,9.42
+34,San Luis · Lima · Lima,150134,Jesús María · Lima · Lima,150113,-3.17,-10.15,6.98,0.76,9.12
+33,Callao · Callao · Callao,070101,Castilla · Piura · Piura,200104,-3.27,-7.92,4.65,0.52,8.91
+50,Mollendo · Islay · Arequipa,040701,Marcona · Nasca · Ica,110304,3.21,-12.3,15.52,1.75,8.87
+26,El Agustino · Lima · Lima,150111,La Esperanza · Trujillo · La Libertad,130105,0.03,-5.0,5.02,0.58,8.67
+33,Rímac · Lima · Lima,150128,Veintiséis De Octubre · Piura · Piura,200115,-3.54,-8.84,5.29,0.61,8.65
+20,Manantay · Coronel Portillo · Ucayali,250107,Ancón · Lima · Lima,150102,4.46,-4.32,8.78,1.04,8.47
+34,San Luis · Lima · Lima,150134,Piura · Piura · Piura,200101,-3.17,-9.49,6.32,0.75,8.46
+9,Lamas · Lamas · San Martín,220501,La Huaca · Paita · Piura,200505,2.95,-16.09,19.05,2.26,8.43
+35,La Victoria · Lima · Lima,150115,Sullana · Sullana · Piura,200601,-2.18,-6.58,4.41,0.54,8.2
+66,Mazan · Maynas · Loreto,160106,Bellavista · Jaén · Cajamarca,060802,20.05,1.32,18.73,2.29,8.17
+72,San Juan Bautista · Huamanga · Ayacucho,050110,Puno · Puno · Puno,210101,13.91,7.62,6.29,0.79,7.95
+22,Punchana · Maynas · Loreto,160108,Huaral · Huaral · Lima,150601,5.3,-1.66,6.96,0.89,7.8
+44,Chinchao · Huánuco · Huánuco,100103,Quiruvilca · Santiago De Chuco · La Libertad,131006,11.2,-8.92,20.11,2.58,7.78
+28,La Victoria · Chiclayo · Lambayeque,140106,Moche · Trujillo · La Libertad,130107,0.05,-7.89,7.95,1.07,7.4
+33,Rímac · Lima · Lima,150128,Castilla · Piura · Piura,200104,-3.54,-7.92,4.38,0.59,7.39
+32,Lima · Lima · Lima,150101,Trujillo · Trujillo · La Libertad,130101,-4.31,-7.3,2.99,0.41,7.36
+33,Carmen De La Legua - Reynoso · Callao · Callao,070103,Veintiséis De Octubre · Piura · Piura,200115,-2.43,-8.84,6.41,0.88,7.3
+60,Masisea · Coronel Portillo · Ucayali,250104,Tayabamba · Pataz · La Libertad,130801,7.33,-11.39,18.72,2.58,7.25
+9,San Luis · Cañete · Lima,150514,La Huaca · Paita · Piura,200505,-0.1,-16.09,15.99,2.24,7.12
+83,Vinchos · Huamanga · Ayacucho,050114,Taraco · Huancané · Puno,210607,12.74,4.95,7.79,1.1,7.1
+44,Fernando Lores · Maynas · Loreto,160103,Quiruvilca · Santiago De Chuco · La Libertad,131006,9.8,-8.92,18.72,2.68,6.99
+44,Indiana · Maynas · Loreto,160104,Quiruvilca · Santiago De Chuco · La Libertad,131006,11.37,-8.92,20.29,2.91,6.98
+20,José Leonardo Ortiz · Chiclayo · Lambayeque,140105,Ancón · Lima · Lima,150102,1.83,-4.32,6.15,0.89,6.87
+26,Comas · Lima · Lima,150110,La Esperanza · Trujillo · La Libertad,130105,-1.64,-5.0,3.35,0.49,6.8
+29,El Porvenir · Trujillo · La Libertad,130102,Paita · Paita · Piura,200501,-3.26,-8.58,5.32,0.8,6.69
+6,Lurigancho · Lima · Lima,150118,Pariñas · Talara · Piura,200701,1.87,-3.2,5.07,0.76,6.63
+42,Otuzco · Otuzco · La Libertad,130601,Parcoy · Pataz · La Libertad,130808,-8.13,-22.13,14.0,2.13,6.57
+6,Rupa-Rupa · Leoncio Prado · Huánuco,100601,Pariñas · Talara · Piura,200701,3.63,-3.2,6.82,1.04,6.53
+28,Pimentel · Chiclayo · Lambayeque,140112,Moche · Trujillo · La Libertad,130107,0.63,-7.89,8.52,1.33,6.41
+3,Parcona · Ica · Ica,110106,Nuevo Chimbote · Santa · Áncash,021809,1.76,-4.36,6.12,0.96,6.37
+3,Pueblo Nuevo · Chincha · Ica,110207,Nuevo Chimbote · Santa · Áncash,021809,1.62,-4.36,5.98,0.94,6.37
+33,Carmen De La Legua - Reynoso · Callao · Callao,070103,Castilla · Piura · Piura,200104,-2.43,-7.92,5.49,0.87,6.35
+40,Pátapo · Chiclayo · Lambayeque,140117,Vegueta · Huaura · Lima,150812,11.18,0.5,10.68,1.7,6.29
+82,Yunguyo · Yunguyo · Puno,211301,Acora · Puno · Puno,210102,11.42,5.51,5.91,0.94,6.27
+61,San Miguel · San Miguel · Cajamarca,061101,Andoas · Datem Del Marañón · Loreto,160706,13.64,-5.91,19.54,3.12,6.27
+57,Paucarpata · Arequipa · Arequipa,040112,Ilo · Ilo · Moquegua,180301,5.95,1.1,4.85,0.78,6.19
+64,Pólvora · Tocache · San Martín,221003,Bajo Biavo · Bellavista · San Martín,220203,9.03,-5.84,14.87,2.41,6.17
+6,Lurigancho · Lima · Lima,150118,Chimbote · Santa · Áncash,021801,1.87,-1.66,3.54,0.58,6.07
+26,Villa María Del Triunfo · Lima · Lima,150143,La Esperanza · Trujillo · La Libertad,130105,-1.92,-5.0,3.07,0.51,6.07
+47,Rioja · Rioja · San Martín,220801,Sayan · Huaura · Lima,150811,9.28,-0.8,10.09,1.67,6.04
+57,Tambopata · Tambopata · Madre De Dios,170101,Ilo · Ilo · Moquegua,180301,6.23,1.1,5.13,0.86,5.96
+29,Mi Perú · Callao · Callao,070107,Paita · Paita · Piura,200501,-2.23,-8.58,6.35,1.09,5.8
+34,San Luis · Lima · Lima,150134,Lince · Lima · Lima,150116,-3.17,-7.88,4.71,0.81,5.8
+6,Rupa-Rupa · Leoncio Prado · Huánuco,100601,Chimbote · Santa · Áncash,021801,3.63,-1.66,5.29,0.92,5.75
+46,El Tambo · Huancayo · Junín,120114,Miraflores · Arequipa · Arequipa,040110,7.74,2.99,4.75,0.83,5.73
+35,Chorrillos · Lima · Lima,150108,Sullana · Sullana · Piura,200601,-3.75,-6.58,2.83,0.5,5.69
+26,El Agustino · Lima · Lima,150111,San Juan De Miraflores · Lima · Lima,150133,0.03,-2.64,2.66,0.47,5.65
+66,Bellavista · Jaén · Cajamarca,060802,Sondorillo · Huancabamba · Piura,200308,1.32,-11.09,12.41,2.21,5.62
+40,Pátapo · Chiclayo · Lambayeque,140117,Santa · Santa · Áncash,021808,11.18,2.2,8.98,1.64,5.48
+51,Cayma · Arequipa · Arequipa,040103,Tacna · Tacna · Tacna,230101,5.75,1.57,4.18,0.76,5.47
+46,Wanchaq · Cusco · Cusco,080108,El Tambo · Huancayo · Junín,120114,12.03,7.74,4.29,0.79,5.42
+47,Rioja · Rioja · San Martín,220801,Huaura · Huaura · Lima,150806,9.28,1.08,8.2,1.52,5.41
+7,La Banda De Shilcayo · San Martín · San Martín,220909,Chancay · Huaral · Lima,150605,4.22,-2.17,6.39,1.19,5.37
+25,Lurín · Lima · Lima,150119,Huanchaco · Trujillo · La Libertad,130104,-1.6,-6.41,4.81,0.91,5.26
+34,Víctor Larco Herrera · Trujillo · La Libertad,130111,Jesús María · Lima · Lima,150113,-6.33,-10.15,3.82,0.75,5.11
+41,Tarma · Tarma · Junín,120701,Huánuco · Huánuco · Huánuco,100101,10.62,5.28,5.34,1.07,5.0
+32,Tumbes · Tumbes · Tumbes,240101,Trujillo · Trujillo · La Libertad,130101,-4.09,-7.3,3.21,0.65,4.96
+34,San Luis · Lima · Lima,150134,Breña · Lima · Lima,150105,-3.17,-7.05,3.89,0.79,4.95
+3,José Luis Bustamante Y Rivero · Arequipa · Arequipa,040129,Nuevo Chimbote · Santa · Áncash,021809,-0.41,-4.36,3.95,0.8,4.94
+34,Breña · Lima · Lima,150105,Jesús María · Lima · Lima,150113,-7.05,-10.15,3.09,0.64,4.8
+36,Surquillo · Lima · Lima,150141,Pueblo Libre · Lima · Lima,150121,-6.03,-9.03,3.01,0.65,4.66
+75,José Sabogal · San Marcos · Cajamarca,061007,Lajas · Chota · Cajamarca,060410,29.19,19.11,10.08,2.16,4.66
+26,San Juan De Miraflores · Lima · Lima,150133,La Esperanza · Trujillo · La Libertad,130105,-2.64,-5.0,2.36,0.51,4.63
+53,Sicaya · Huancayo · Junín,120134,Bellavista · Bellavista · San Martín,220201,12.94,2.41,10.53,2.29,4.6
+36,La Molina · Lima · Lima,150114,Pueblo Libre · Lima · Lima,150121,-6.48,-9.03,2.56,0.57,4.51
+81,Tambobamba · Cotabambas · Apurímac,030501,Paucartambo · Paucartambo · Cusco,081101,8.08,1.02,7.06,1.57,4.51
+36,Bellavista · Callao · Callao,070102,Pueblo Libre · Lima · Lima,150121,-5.99,-9.03,3.05,0.69,4.39
+44,Chinchao · Huánuco · Huánuco,100103,Julcán · Julcán · La Libertad,130501,11.2,0.81,10.39,2.38,4.37
+34,Víctor Larco Herrera · Trujillo · La Libertad,130111,Piura · Piura · Piura,200101,-6.33,-9.49,3.17,0.73,4.33
+57,Socabaya · Arequipa · Arequipa,040122,Ilo · Ilo · Moquegua,180301,5.03,1.1,3.93,0.92,4.29
+15,Tarapoto · San Martín · San Martín,220901,Arequipa · Arequipa · Arequipa,040101,3.28,-0.52,3.8,0.89,4.28
+47,Tocache · Tocache · San Martín,221001,Sayan · Huaura · Lima,150811,6.06,-0.8,6.86,1.63,4.22
+40,San Ramón · Chanchamayo · Junín,120305,Vegueta · Huaura · Lima,150812,7.4,0.5,6.9,1.65,4.19
+26,El Agustino · Lima · Lima,150111,Villa María Del Triunfo · Lima · Lima,150143,0.03,-1.92,1.95,0.47,4.18
+29,Florencia De Mora · Trujillo · La Libertad,130103,Paita · Paita · Piura,200501,-4.68,-8.58,3.9,0.96,4.06
+15,Tarapoto · San Martín · San Martín,220901,Santa Anita · Lima · Lima,150137,3.28,0.29,2.99,0.74,4.06
+6,Rupa-Rupa · Leoncio Prado · Huánuco,100601,Imperial · Cañete · Lima,150507,3.63,-1.3,4.93,1.23,4.02
+8,Lambayeque · Lambayeque · Lambayeque,140301,Santa María · Huaura · Lima,150810,5.38,0.69,4.69,1.17,4.01
+12,Mochumí · Lambayeque · Lambayeque,140305,Pitipo · Ferreñafe · Lambayeque,140205,8.51,1.14,7.37,1.86,3.96
+40,Pátapo · Chiclayo · Lambayeque,140117,Pomalca · Chiclayo · Lambayeque,140118,11.18,4.48,6.7,1.72,3.9
+34,Breña · Lima · Lima,150105,Piura · Piura · Piura,200101,-7.05,-9.49,2.44,0.62,3.9
+80,Pomata · Chucuito · Puno,210406,Moho · Moho · Puno,210901,8.09,3.69,4.4,1.13,3.9
+44,Indiana · Maynas · Loreto,160104,Julcán · Julcán · La Libertad,130501,11.37,0.81,10.56,2.73,3.87
+47,Chongoyape · Chiclayo · Lambayeque,140102,Sayan · Huaura · Lima,150811,5.96,-0.8,6.77,1.81,3.73
+57,Paucarpata · Arequipa · Arequipa,040112,Cerro Colorado · Arequipa · Arequipa,040104,5.95,3.73,2.22,0.6,3.71
+26,El Agustino · Lima · Lima,150111,Comas · Lima · Lima,150110,0.03,-1.64,1.67,0.45,3.69
+81,Quiquijana · Quispicanchi · Cusco,081212,Paucartambo · Paucartambo · Cusco,081101,5.98,1.02,4.96,1.35,3.68
+34,San Luis · Lima · Lima,150134,Víctor Larco Herrera · Trujillo · La Libertad,130111,-3.17,-6.33,3.16,0.87,3.62
+44,Fernando Lores · Maynas · Loreto,160103,Julcán · Julcán · La Libertad,130501,9.8,0.81,8.99,2.48,3.62
+44,Julcán · Julcán · La Libertad,130501,Quiruvilca · Santiago De Chuco · La Libertad,131006,0.81,-8.92,9.73,2.69,3.61
+57,Tambopata · Tambopata · Madre De Dios,170101,Cerro Colorado · Arequipa · Arequipa,040104,6.23,3.73,2.5,0.69,3.6
+67,Santiago · Cusco · Cusco,080106,San Sebastián · Cusco · Cusco,080105,17.99,15.26,2.72,0.76,3.59
+57,Cerro Colorado · Arequipa · Arequipa,040104,Ilo · Ilo · Moquegua,180301,3.73,1.1,2.63,0.76,3.48
+21,San Juan De Lurigancho · Lima · Lima,150132,Ate · Lima · Lima,150103,1.36,0.33,1.03,0.3,3.48
+35,La Victoria · Lima · Lima,150115,Chorrillos · Lima · Lima,150108,-2.18,-3.75,1.58,0.45,3.47
+76,Calca · Calca · Cusco,080401,Espinar · Espinar · Cusco,080801,9.66,5.54,4.12,1.19,3.46
+1,Sunampe · Chincha · Ica,110210,Subtanjalla · Ica · Ica,110112,5.75,0.28,5.47,1.6,3.42
+5,Juanjui · Mariscal Cáceres · San Martín,220601,Mala · Cañete · Lima,150509,4.38,-0.72,5.09,1.5,3.39
+47,Tocache · Tocache · San Martín,221001,Huaura · Huaura · Lima,150806,6.06,1.08,4.97,1.47,3.39
+31,Belén · Maynas · Loreto,160112,Chepén · Chepén · La Libertad,130401,4.19,0.44,3.75,1.11,3.39
+34,Lince · Lima · Lima,150116,Jesús María · Lima · Lima,150113,-7.88,-10.15,2.27,0.68,3.35
+24,Chaclacayo · Lima · Lima,150107,Ica · Ica · Ica,110101,-1.44,-4.39,2.96,0.89,3.33
+40,San Ramón · Chanchamayo · Junín,120305,Santa · Santa · Áncash,021808,7.4,2.2,5.2,1.59,3.28
+54,Huacrachuco · Marañón · Huánuco,100701,Lonya Grande · Utcubamba · Amazonas,010706,9.87,1.25,8.62,2.65,3.25
+20,Manantay · Coronel Portillo · Ucayali,250107,José Leonardo Ortiz · Chiclayo · Lambayeque,140105,4.46,1.83,2.63,0.82,3.22
+36,Surquillo · Lima · Lima,150141,Magdalena Del Mar · Lima · Lima,150120,-6.03,-8.22,2.2,0.68,3.21
+6,Lurigancho · Lima · Lima,150118,Imperial · Cañete · Lima,150507,1.87,-1.3,3.18,1.0,3.18
+69,San Jerónimo · Cusco · Cusco,080104,Ayacucho · Huamanga · Ayacucho,050101,13.45,10.61,2.84,0.91,3.13
+70,Huarango · San Ignacio · Cajamarca,060903,La Coipa · San Ignacio · Cajamarca,060904,5.85,0.63,5.22,1.67,3.12
+36,Surquillo · Lima · Lima,150141,San Miguel · Lima · Lima,150136,-6.03,-7.81,1.78,0.58,3.07
+36,Bellavista · Callao · Callao,070102,Magdalena Del Mar · Lima · Lima,150120,-5.99,-8.22,2.24,0.73,3.06
+51,Mariano Melgar · Arequipa · Arequipa,040109,Tacna · Tacna · Tacna,230101,4.18,1.57,2.61,0.86,3.05
+58,La Oroya · Yauli · Junín,120801,Characato · Arequipa · Arequipa,040105,14.94,8.39,6.55,2.15,3.04
+13,Puente Piedra · Lima · Lima,150125,Pachacámac · Lima · Lima,150123,3.21,1.27,1.94,0.64,3.02
+15,Tarapoto · San Martín · San Martín,220901,Chincha Alta · Chincha · Ica,110201,3.28,0.56,2.71,0.91,2.99
+71,San Pablo · San Pablo · Cajamarca,061201,Querocotillo · Cutervo · Cajamarca,060607,11.02,4.08,6.95,2.35,2.95
+48,Cajamarca · Cajamarca · Cajamarca,060101,Amarilis · Huánuco · Huánuco,100102,9.82,7.55,2.26,0.77,2.95
+30,Independencia · Lima · Lima,150112,Villa El Salvador · Lima · Lima,150142,-0.81,-2.15,1.34,0.46,2.93
+47,Chongoyape · Chiclayo · Lambayeque,140102,Huaura · Huaura · Lima,150806,5.96,1.08,4.88,1.67,2.92
+36,Bellavista · Callao · Callao,070102,San Miguel · Lima · Lima,150136,-5.99,-7.81,1.82,0.63,2.88
+11,Caraz · Huaylas · Áncash,021201,Nuevo Imperial · Cañete · Lima,150510,5.84,0.92,4.92,1.71,2.87
+36,La Molina · Lima · Lima,150114,Magdalena Del Mar · Lima · Lima,150120,-6.48,-8.22,1.75,0.61,2.86
+23,Barranca · Barranca · Lima,150201,San Vicente De Cañete · Cañete · Lima,150501,-0.58,-3.53,2.94,1.04,2.82
+51,Alto Selva Alegre · Arequipa · Arequipa,040102,Tacna · Tacna · Tacna,230101,3.75,1.57,2.18,0.78,2.78
+45,San Clemente · Pisco · Ica,110507,Salas · Ica · Ica,110108,2.72,-1.95,4.66,1.69,2.76
+26,Comas · Lima · Lima,150110,San Juan De Miraflores · Lima · Lima,150133,-1.64,-2.64,0.99,0.36,2.75
+78,Pacaipampa · Ayabaca · Piura,200206,Tabaconas · San Ignacio · Cajamarca,060907,-0.6,-4.56,3.96,1.45,2.74
+36,La Molina · Lima · Lima,150114,San Miguel · Lima · Lima,150136,-6.48,-7.81,1.33,0.49,2.71
+24,Chaclacayo · Lima · Lima,150107,Huacho · Huaura · Lima,150801,-1.44,-4.28,2.84,1.05,2.7
+15,Calleria · Coronel Portillo · Ucayali,250101,Arequipa · Arequipa · Arequipa,040101,1.51,-0.52,2.04,0.77,2.64
+27,Casma · Casma · Áncash,020801,Laredo · Trujillo · La Libertad,130106,-0.69,-4.24,3.55,1.35,2.63
+5,Juanjui · Mariscal Cáceres · San Martín,220601,Quilmana · Cañete · Lima,150512,4.38,-0.31,4.69,1.79,2.61
+36,La Perla · Callao · Callao,070104,Pueblo Libre · Lima · Lima,150121,-7.12,-9.03,1.92,0.74,2.59
+21,Carabayllo · Lima · Lima,150106,Ate · Lima · Lima,150103,1.36,0.33,1.03,0.41,2.54
+15,Iquitos · Maynas · Loreto,160101,Arequipa · Arequipa · Arequipa,040101,1.47,-0.52,1.99,0.79,2.51
+51,Cayma · Arequipa · Arequipa,040103,Alto Selva Alegre · Arequipa · Arequipa,040102,5.75,3.75,2.0,0.81,2.48
+49,Pichanaqui · Chanchamayo · Junín,120303,Pangoa · Satipo · Junín,120606,-1.85,-4.94,3.09,1.25,2.48
+74,San Miguel · La Mar · Ayacucho,050501,Churubamba · Huánuco · Huánuco,100104,6.38,1.62,4.76,1.93,2.47
+34,Lince · Lima · Lima,150116,Piura · Piura · Piura,200101,-7.88,-9.49,1.61,0.66,2.45
+24,Chiclayo · Chiclayo · Lambayeque,140101,Ica · Ica · Ica,110101,-3.07,-4.39,1.33,0.54,2.45
+15,Tarapoto · San Martín · San Martín,220901,Pisco · Pisco · Ica,110501,3.28,0.98,2.3,0.95,2.43
+40,Pomalca · Chiclayo · Lambayeque,140118,Vegueta · Huaura · Lima,150812,4.48,0.5,3.98,1.65,2.42
+16,Cayaltí · Chiclayo · Lambayeque,140116,Reque · Chiclayo · Lambayeque,140113,7.84,2.92,4.92,2.03,2.42
+24,Los Olivos · Lima · Lima,150117,Ica · Ica · Ica,110101,-3.13,-4.39,1.26,0.52,2.42
+81,Colcabamba · Tayacaja · Huancavelica,090705,Paucartambo · Paucartambo · Cusco,081101,4.51,1.02,3.49,1.45,2.4
+33,San Martín De Porres · Lima · Lima,150135,Rímac · Lima · Lima,150128,-2.56,-3.54,0.99,0.43,2.29
+54,Huacrachuco · Marañón · Huánuco,100701,Jepelacio · Moyobamba · San Martín,220104,9.87,4.51,5.36,2.37,2.26
+15,Tarapoto · San Martín · San Martín,220901,Iquitos · Maynas · Loreto,160101,3.28,1.47,1.81,0.81,2.24
+15,Tarapoto · San Martín · San Martín,220901,Calleria · Coronel Portillo · Ucayali,250101,3.28,1.51,1.77,0.79,2.24
+81,Tambobamba · Cotabambas · Apurímac,030501,Colcabamba · Tayacaja · Huancavelica,090705,8.08,4.51,3.57,1.62,2.21
+40,Pátapo · Chiclayo · Lambayeque,140117,San Ramón · Chanchamayo · Junín,120305,11.18,7.4,3.78,1.72,2.2
+33,San Martín De Porres · Lima · Lima,150135,Callao · Callao · Callao,070101,-2.56,-3.27,0.71,0.33,2.17
+18,Ferreñafe · Ferreñafe · Lambayeque,140201,Hualmay · Huaura · Lima,150805,3.18,-0.01,3.19,1.48,2.16
+29,Mi Perú · Callao · Callao,070107,Florencia De Mora · Trujillo · La Libertad,130103,-2.23,-4.68,2.45,1.14,2.14
+36,San Miguel · Lima · Lima,150136,Pueblo Libre · Lima · Lima,150121,-7.81,-9.03,1.22,0.58,2.11
+3,Parcona · Ica · Ica,110106,José Luis Bustamante Y Rivero · Arequipa · Arequipa,040129,1.76,-0.41,2.17,1.04,2.1
+10,Santa Rosa · Lima · Lima,150139,Santiago De Cao · Ascope · La Libertad,130207,1.83,-1.95,3.78,1.82,2.08
+15,Calleria · Coronel Portillo · Ucayali,250101,Santa Anita · Lima · Lima,150137,1.51,0.29,1.23,0.59,2.07
+24,Chaclacayo · Lima · Lima,150107,Los Olivos · Lima · Lima,150117,-1.44,-3.13,1.7,0.82,2.06
+6,Chimbote · Santa · Áncash,021801,Pariñas · Talara · Piura,200701,-1.66,-3.2,1.53,0.75,2.03
+47,Rioja · Rioja · San Martín,220801,Tocache · Tocache · San Martín,221001,9.28,6.06,3.22,1.6,2.02
+3,Pueblo Nuevo · Chincha · Ica,110207,José Luis Bustamante Y Rivero · Arequipa · Arequipa,040129,1.62,-0.41,2.04,1.02,2.0
+24,Chaclacayo · Lima · Lima,150107,Chiclayo · Chiclayo · Lambayeque,140101,-1.44,-3.07,1.63,0.84,1.95
+34,Víctor Larco Herrera · Trujillo · La Libertad,130111,Lince · Lima · Lima,150116,-6.33,-7.88,1.55,0.8,1.95
+15,Iquitos · Maynas · Loreto,160101,Santa Anita · Lima · Lima,150137,1.47,0.29,1.18,0.62,1.9
+14,Pueblo Nuevo · Chepén · La Libertad,130403,San José · Pacasmayo · La Libertad,130705,4.35,-0.11,4.46,2.36,1.89
+6,Rupa-Rupa · Leoncio Prado · Huánuco,100601,Lurigancho · Lima · Lima,150118,3.63,1.87,1.76,0.93,1.89
+26,Villa María Del Triunfo · Lima · Lima,150143,San Juan De Miraflores · Lima · Lima,150133,-1.92,-2.64,0.71,0.38,1.89
+47,Rioja · Rioja · San Martín,220801,Chongoyape · Chiclayo · Lambayeque,140102,9.28,5.96,3.32,1.79,1.85
+51,Cayma · Arequipa · Arequipa,040103,Mariano Melgar · Arequipa · Arequipa,040109,5.75,4.18,1.57,0.88,1.78
+40,San Ramón · Chanchamayo · Junín,120305,Pomalca · Chiclayo · Lambayeque,140118,7.4,4.48,2.92,1.67,1.75
+6,Imperial · Cañete · Lima,150507,Pariñas · Talara · Piura,200701,-1.3,-3.2,1.89,1.11,1.71
+57,Socabaya · Arequipa · Arequipa,040122,Cerro Colorado · Arequipa · Arequipa,040104,5.03,3.73,1.3,0.76,1.71
+56,Santiago De Chuco · Santiago De Chuco · La Libertad,131001,Huancabamba · Huancabamba · Piura,200301,-0.71,-3.72,3.01,1.8,1.67
+29,El Porvenir · Trujillo · La Libertad,130102,Florencia De Mora · Trujillo · La Libertad,130103,-3.26,-4.68,1.42,0.86,1.65
+15,Pisco · Pisco · Ica,110501,Arequipa · Arequipa · Arequipa,040101,0.98,-0.52,1.5,0.93,1.61
+77,Paucara · Acobamba · Huancavelica,090206,Umari · Pachitea · Huánuco,100804,9.17,6.21,2.96,1.86,1.59
+5,Juanjui · Mariscal Cáceres · San Martín,220601,Pativilca · Barranca · Lima,150203,4.38,1.61,2.76,1.75,1.58
+24,Chiclayo · Chiclayo · Lambayeque,140101,Huacho · Huaura · Lima,150801,-3.07,-4.28,1.21,0.78,1.55
+38,Sachaca · Arequipa · Arequipa,040117,Tupac Amaru Inca · Pisco · Ica,110508,6.48,3.8,2.68,1.76,1.52
+79,Juli · Chucuito · Puno,210401,Huancané · Huancané · Puno,210601,4.96,3.62,1.33,0.9,1.49
+24,Los Olivos · Lima · Lima,150117,Huacho · Huaura · Lima,150801,-3.13,-4.28,1.14,0.77,1.49
+36,Surquillo · Lima · Lima,150141,La Perla · Callao · Callao,070104,-6.03,-7.12,1.09,0.74,1.48
+36,Bellavista · Callao · Callao,070102,La Perla · Callao · Callao,070104,-5.99,-7.12,1.13,0.78,1.45
+40,Pomalca · Chiclayo · Lambayeque,140118,Santa · Santa · Áncash,021808,4.48,2.2,2.28,1.59,1.44
+36,La Perla · Callao · Callao,070104,Magdalena Del Mar · Lima · Lima,150120,-7.12,-8.22,1.11,0.77,1.43
+73,Pomabamba · Pomabamba · Áncash,021601,Llata · Huamalies · Huánuco,100501,12.38,9.43,2.95,2.08,1.42
+9,Lamas · Lamas · San Martín,220501,San Luis · Cañete · Lima,150514,2.95,-0.1,3.06,2.2,1.39
+33,Castilla · Piura · Piura,200104,Veintiséis De Octubre · Piura · Piura,200115,-7.92,-8.84,0.92,0.67,1.38
+57,Tambopata · Tambopata · Madre De Dios,170101,Socabaya · Arequipa · Arequipa,040122,6.23,5.03,1.2,0.87,1.38
+81,Tambobamba · Cotabambas · Apurímac,030501,Quiquijana · Quispicanchi · Cusco,081212,8.08,5.98,2.1,1.52,1.38
+33,Carmen De La Legua - Reynoso · Callao · Callao,070103,Rímac · Lima · Lima,150128,-2.43,-3.54,1.12,0.82,1.36
+5,Pativilca · Barranca · Lima,150203,Mala · Cañete · Lima,150509,1.61,-0.72,2.33,1.71,1.36
+54,Jepelacio · Moyobamba · San Martín,220104,Lonya Grande · Utcubamba · Amazonas,010706,4.51,1.25,3.26,2.5,1.31
+17,Chilca · Cañete · Lima,150505,Cieneguilla · Lima · Lima,150109,-1.8,-3.91,2.11,1.63,1.29
+15,Chincha Alta · Chincha · Ica,110201,Arequipa · Arequipa · Arequipa,040101,0.56,-0.52,1.09,0.89,1.22
+47,Huaura · Huaura · Lima,150806,Sayan · Huaura · Lima,150811,1.08,-0.8,1.89,1.54,1.22
+15,Calleria · Coronel Portillo · Ucayali,250101,Chincha Alta · Chincha · Ica,110201,1.51,0.56,0.95,0.79,1.2
+34,Breña · Lima · Lima,150105,Lince · Lima · Lima,150116,-7.05,-7.88,0.83,0.7,1.18
+36,Magdalena Del Mar · Lima · Lima,150120,Pueblo Libre · Lima · Lima,150121,-8.22,-9.03,0.81,0.68,1.18
+57,Paucarpata · Arequipa · Arequipa,040112,Socabaya · Arequipa · Arequipa,040122,5.95,5.03,0.92,0.79,1.16
+15,Santa Anita · Lima · Lima,150137,Arequipa · Arequipa · Arequipa,040101,0.29,-0.52,0.81,0.72,1.13
+15,Iquitos · Maynas · Loreto,160101,Chincha Alta · Chincha · Ica,110201,1.47,0.56,0.9,0.81,1.11
+34,Piura · Piura · Piura,200101,Jesús María · Lima · Lima,150113,-9.49,-10.15,0.66,0.6,1.1
+33,Carmen De La Legua - Reynoso · Callao · Callao,070103,Callao · Callao · Callao,070101,-2.43,-3.27,0.84,0.77,1.08
+40,Santa · Santa · Áncash,021808,Vegueta · Huaura · Lima,150812,2.2,0.5,1.7,1.56,1.08
+37,San Borja · Lima · Lima,150130,Miraflores · Lima · Lima,150122,-6.43,-6.95,0.52,0.5,1.05
+81,Quiquijana · Quispicanchi · Cusco,081212,Colcabamba · Tayacaja · Huancavelica,090705,5.98,4.51,1.46,1.4,1.04
+29,Mi Perú · Callao · Callao,070107,El Porvenir · Trujillo · La Libertad,130102,-2.23,-3.26,1.03,1.01,1.02
+36,La Perla · Callao · Callao,070104,San Miguel · Lima · Lima,150136,-7.12,-7.81,0.69,0.68,1.01
+5,Pativilca · Barranca · Lima,150203,Quilmana · Cañete · Lima,150512,1.61,-0.31,1.92,1.97,0.97
+36,La Molina · Lima · Lima,150114,La Perla · Callao · Callao,070104,-6.48,-7.12,0.64,0.67,0.96
+34,Víctor Larco Herrera · Trujillo · La Libertad,130111,Breña · Lima · Lima,150105,-6.33,-7.05,0.73,0.77,0.95
+55,Pardo Miguel · Rioja · San Martín,220805,Río Negro · Satipo · Junín,120607,4.67,2.86,1.81,1.95,0.93
+39,Picsí · Chiclayo · Lambayeque,140111,Castillo Grande · Leoncio Prado · Huánuco,100608,9.6,7.02,2.58,2.81,0.92
+15,Pisco · Pisco · Ica,110501,Santa Anita · Lima · Lima,150137,0.98,0.29,0.69,0.79,0.87
+36,Bellavista · Callao · Callao,070102,La Molina · Lima · Lima,150114,-5.99,-6.48,0.49,0.62,0.79
+36,Surquillo · Lima · Lima,150141,La Molina · Lima · Lima,150114,-6.03,-6.48,0.45,0.57,0.79
+26,Comas · Lima · Lima,150110,Villa María Del Triunfo · Lima · Lima,150143,-1.64,-1.92,0.28,0.35,0.79
+37,Santiago De Surco · Lima · Lima,150140,Miraflores · Lima · Lima,150122,-6.63,-6.95,0.32,0.41,0.78
+19,Supe · Barranca · Lima,150204,Huarmey · Huarmey · Áncash,021101,0.23,-0.88,1.12,1.65,0.68
+36,San Miguel · Lima · Lima,150136,Magdalena Del Mar · Lima · Lima,150120,-7.81,-8.22,0.41,0.62,0.67
+15,Calleria · Coronel Portillo · Ucayali,250101,Pisco · Pisco · Ica,110501,1.51,0.98,0.54,0.84,0.64
+33,Callao · Callao · Callao,070101,Rímac · Lima · Lima,150128,-3.27,-3.54,0.28,0.45,0.62
+44,Chinchao · Huánuco · Huánuco,100103,Fernando Lores · Maynas · Loreto,160103,11.2,9.8,1.4,2.36,0.59
+68,Yanacancha · Pasco · Pasco,190113,Andrés Avelino Cáceres Dorregaray · Huamanga · Ayacucho,050116,13.6,12.67,0.93,1.59,0.59
+44,Indiana · Maynas · Loreto,160104,Fernando Lores · Maynas · Loreto,160103,11.37,9.8,1.58,2.71,0.58
+15,Iquitos · Maynas · Loreto,160101,Pisco · Pisco · Ica,110501,1.47,0.98,0.49,0.86,0.57
+28,Pimentel · Chiclayo · Lambayeque,140112,La Victoria · Chiclayo · Lambayeque,140106,0.63,0.05,0.58,1.15,0.5
+37,San Borja · Lima · Lima,150130,Santiago De Surco · Lima · Lima,150140,-6.43,-6.63,0.2,0.42,0.48
+51,Mariano Melgar · Arequipa · Arequipa,040109,Alto Selva Alegre · Arequipa · Arequipa,040102,4.18,3.75,0.43,0.9,0.48
+15,Pisco · Pisco · Ica,110501,Chincha Alta · Chincha · Ica,110201,0.98,0.56,0.41,0.95,0.43
+57,Tambopata · Tambopata · Madre De Dios,170101,Paucarpata · Arequipa · Arequipa,040112,6.23,5.95,0.28,0.73,0.38
+15,Chincha Alta · Chincha · Ica,110201,Santa Anita · Lima · Lima,150137,0.56,0.29,0.28,0.74,0.37
+6,Imperial · Cañete · Lima,150507,Chimbote · Santa · Áncash,021801,-1.3,-1.66,0.36,0.99,0.36
+63,Colasay · Jaén · Cajamarca,060804,Santa Rosa · Jaén · Cajamarca,060812,-2.02,-2.91,0.89,2.54,0.35
+32,Tumbes · Tumbes · Tumbes,240101,Lima · Lima · Lima,150101,-4.09,-4.31,0.22,0.64,0.34
+62,Quillo · Yungay · Áncash,022005,Incahuasi · Ferreñafe · Lambayeque,140203,-5.71,-6.45,0.73,2.41,0.31
+4,Coishco · Santa · Áncash,021803,Corrales · Tumbes · Tumbes,240102,-0.33,-0.88,0.55,1.91,0.29
+5,Quilmana · Cañete · Lima,150512,Mala · Cañete · Lima,150509,-0.31,-0.72,0.4,1.75,0.23
+84,Livitaca · Chumbivilcas · Cusco,080705,Ocongate · Quispicanchi · Cusco,081210,3.77,3.56,0.21,0.97,0.22
+33,Carmen De La Legua - Reynoso · Callao · Callao,070103,San Martín De Porres · Lima · Lima,150135,-2.43,-2.56,0.13,0.76,0.17
+24,Chiclayo · Chiclayo · Lambayeque,140101,Los Olivos · Lima · Lima,150117,-3.07,-3.13,0.07,0.43,0.15
+24,Huacho · Huaura · Lima,150801,Ica · Ica · Ica,110101,-4.28,-4.39,0.12,0.83,0.14
+3,Parcona · Ica · Ica,110106,Pueblo Nuevo · Chincha · Ica,110207,1.76,1.62,0.14,1.15,0.12
+52,Huaraz · Huaraz · Áncash,020101,Independencia · Huaraz · Áncash,020105,9.69,9.58,0.11,1.01,0.11
+44,Indiana · Maynas · Loreto,160104,Chinchao · Huánuco · Huánuco,100103,11.37,11.2,0.18,2.62,0.07
+15,Calleria · Coronel Portillo · Ucayali,250101,Iquitos · Maynas · Loreto,160101,1.51,1.47,0.05,0.68,0.07
+36,Bellavista · Callao · Callao,070102,Surquillo · Lima · Lima,150141,-5.99,-6.03,0.04,0.69,0.06
+47,Tocache · Tocache · San Martín,221001,Chongoyape · Chiclayo · Lambayeque,140102,6.06,5.96,0.09,1.75,0.05
+65,Constitución · Oxapampa · Pasco,190308,San Martín · El Dorado · San Martín,220303,-0.12,-0.22,0.1,2.41,0.04
+59,Nuevo Progreso · Tocache · San Martín,221002,Chaglla · Pachitea · Huánuco,100802,7.65,7.58,0.07,2.64,0.03
+21,Carabayllo · Lima · Lima,150106,San Juan De Lurigancho · Lima · Lima,150132,1.36,1.36,0.0,0.38,0.01

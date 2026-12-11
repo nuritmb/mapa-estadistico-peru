@@ -180,12 +180,20 @@ Ponto and Rapayan are both in **Huari province (Áncash)** and are among the fiv
 - **CVR and land-reform values** are on 1975 boundaries; for districts created later they're the parent's values, or missing where the parent isn't in the source. An earlier version of this report (same day) counted those as zeros; correcting it changed the CVR and emergency-zone rows above but none of the conclusions.
 - **Noise** uses a binomial benchmark; real vote counts don't come from random sampling, so treat "× noise" as a yardstick.
 
+### Later checks (added after the all-district run, not pre-specified)
+
+- **Chota** (Castillo's home province, added as an 11th factor before the all-district run): no Chota district has a twin in this subset, so it can't be tested here.
+- **Department-adjusted** (shift minus its department's average): nothing clears the bar. REINFO per 1,000 is −0.63 weighted (p = 0.44) and −0.68 unweighted (p = 0.33). Land reform's unweighted result flips sign (−0.25, p = 0.005), more evidence that it's fragile.
+- **Without the most-REINFO districts**: REINFO stays near zero (−0.05 to −0.35 per SD without the top 3 or top 10).
+
+The factors file `docs/twins_castillo90_factors.csv` has all versions.
+
 ## Possible next steps
 
-1. Run the same design on **all districts** (or other strongholds, e.g. Castillo 70–90%) to get more sets and power.
+1. ~~Run the same design on **all districts**~~: done for districts with 10,000+ people, see `docs/TWINS_POP10K.md`. Other strongholds (e.g. Castillo 70–90%) remain.
 2. A **within-department** version (match + same department), to separate local from regional dynamics.
 3. **Huari (Áncash)** as a case study, and **Chota (Cajamarca)** as a check on the hometown explanation (e.g. compare Chota with neighboring provinces).
-4. Add a **Chota / hometown** indicator to the factor list when rerunning on the full data, stated in advance.
+4. ~~Add a **Chota / hometown** indicator~~: added, but only one Chota district has a twin in either run, so it can't be tested this way.
 
 ## Reproduce
 

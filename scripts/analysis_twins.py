@@ -1,16 +1,17 @@
 """
 Matched "twins": districts alike on structure that moved differently in the runoff.
 
-Question: among districts where Castillo won the 2021 runoff with more than
-THRESHOLD % (domestic vote), which look alike on structure but moved
-differently between the 2021 and 2026 runoffs, and what distinguishes the ones
-that moved more toward Fujimori?
+Question: among a set of districts (e.g. those where Castillo won more than
+90% of the 2021 runoff, or all districts above a population floor), which look
+alike on structure but moved differently between the 2021 and 2026 runoffs,
+and what distinguishes the ones that moved more toward Fujimori?
 
 Outcome: shift_fp = runoff margin (left − Fujimori) 2021 minus 2026, in pp.
 Positive = moved toward Fujimori. (Left = Castillo 2021, Sánchez 2026.)
 
 Design (fixed before looking at outcomes):
-  1. Coarsened exact matching on: 2021 runoff margin (5 pp bins), poverty
+  1. Coarsened exact matching on: 2021 runoff margin (--margin-bin pp bins:
+     5 for the Castillo-90% run, 10 for the all-district run), poverty
      (10 pp bins), log population, rurality, higher education (terciles within
      the subset), main mother tongue. Bins were picked for coverage only.
      No region / department / altitude in the matching (by request).
@@ -19,17 +20,21 @@ Design (fixed before looking at outcomes):
      q = left share. A pair's gap is "divergent" if |gap| > 2 × its noise.
   3. Within-set comparison of PRE-SPECIFIED factors (FACTORS below): WLS of
      shift on one factor + matched-set fixed effects, weights 1/noise²,
-     SE clustered by set. Bonferroni bar for 10 tests: p < 0.005.
+     SE clustered by set. Bonferroni bar: p < 0.05 / number of factors.
   4. Robustness: nearest-neighbor pairs (same main language, Mahalanobis
      distance on the matching variables), slope of Δshift on Δfactor.
 
-Outputs (docs/):
-  twins_castillo{T}_districts.csv  every district in the subset, with set id
-  twins_castillo{T}_pairs.csv      every within-set pair, gap and noise
+Outputs (docs/), {tag} = castillo90, all_pop10k, ...:
+  twins_{tag}_districts.csv  every district in the subset, with set id
+  twins_{tag}_pairs.csv      every within-set pair, gap and noise
+  twins_{tag}_factors.csv    the within-set factor table
 
-Run from the repo root:  python scripts/analysis_twins.py [threshold]
+Run from the repo root:
+  python scripts/analysis_twins.py 90                                # Castillo > 90%
+  python scripts/analysis_twins.py all --min-pop 10000 --margin-bin 10
 """
 
+import argparse
 import sys
 import warnings
 from itertools import combinations
@@ -44,7 +49,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import app  # noqa: E402  (reuses the app's loaders, so numbers match the app)
 
-THRESHOLD = float(sys.argv[1]) if len(sys.argv) > 1 else 90.0
+ap = argparse.ArgumentParser(description="Matched twins and the 2021→2026 runoff shift")
+ap.add_argument("threshold", nargs="?", default="90",
+                help="keep districts where Castillo got more than this %% of the 2021 runoff, or 'all'")
+ap.add_argument("--min-pop", type=int, default=0, help="keep districts with at least this 2017 population")
+ap.add_argument("--margin-bin", type=float, default=5, help="width of the 2021-margin bins, pp")
+ARGS = ap.parse_args()
+THRESHOLD = None if ARGS.threshold == "all" else float(ARGS.threshold)
+TAG = (f"castillo{THRESHOLD:g}" if THRESHOLD is not None else "all") + \
+      (f"_pop{ARGS.min_pop // 1000}k" if ARGS.min_pop else "")
 OUT = ROOT / "docs"
 
 # Comparison factors, fixed in advance: (column, description)
@@ -59,6 +72,8 @@ FACTORS = [
     ("votes_change",    "Change in runoff valid votes 2021→2026 (%)"),
     ("blanknull_change", "Change in runoff blank+null share 2021→2026 (pp)"),
     ("altitude",        "Altitude of district capital (m)"),
+    # added 2026-12-11, before the all-district run (see docs/TWINS_CASTILLO90.md)
+    ("chota",           "Chota province, Castillo's home (0/1)"),
 ]
 MATCH_VARS = ["r2_margin_2021", "pct_pobreza_total", "log_pop", "pct_rural",
               "pct_superior_cualquiera"]
@@ -92,6 +107,7 @@ def build() -> pd.DataFrame:
     bn21 = (d.r2_blank_21 + d.r2_null_21) / (d.r2_total_valid_21 + d.r2_blank_21 + d.r2_null_21)
     bn26 = (d.r2_blank + d.r2_null) / (d.r2_total_valid + d.r2_blank + d.r2_null)
     d["blanknull_change"] = (bn26 - bn21) * 100
+    d["chota"] = (d.ubigeo.str[:4] == "0604").astype(int)
     # chance noise in the shift
     q21, q26 = d.r2_pct_castillo_21 / 100, d.r2_pct_sanchez / 100
     d["noise_sd"] = 200 * np.sqrt(q21 * (1 - q21) / d.r2_total_valid_21
@@ -101,15 +117,22 @@ def build() -> pd.DataFrame:
 
 def main():
     d = build()
-    S = d[d.r2_pct_castillo_21 > THRESHOLD].dropna(subset=MATCH_VARS + ["r2_shift_fp"]).copy()
-    print(f"Subset: Castillo > {THRESHOLD:g}% in the 2021 runoff → {len(S)} districts")
+    S = d.dropna(subset=MATCH_VARS + ["r2_shift_fp"]).copy()
+    desc = []
+    if THRESHOLD is not None:
+        S = S[S.r2_pct_castillo_21 > THRESHOLD]
+        desc.append(f"Castillo > {THRESHOLD:g}% in the 2021 runoff")
+    if ARGS.min_pop:
+        S = S[S.total_pop >= ARGS.min_pop]
+        desc.append(f"population ≥ {ARGS.min_pop:,}")
+    print(f"Subset: {', '.join(desc) or 'all districts'} → {len(S)} districts")
     print(f"  shift toward Fujimori: mean {S.r2_shift_fp.mean():+.1f} pp, SD {S.r2_shift_fp.std():.1f}, "
           f"moved toward Fujimori {(S.r2_shift_fp > 0).mean()*100:.0f}%; "
           f"median chance noise {S.noise_sd.median():.1f} pp")
 
     # ── 1. Coarsened exact matching ──────────────────────────────────────────
     q3 = lambda s: pd.qcut(s, 3, labels=False, duplicates="drop")
-    S["b_margin"] = (S.r2_margin_2021 // 5).astype(int)
+    S["b_margin"] = (S.r2_margin_2021 // ARGS.margin_bin).astype(int)
     S["b_pov"] = (S.pct_pobreza_total // 10).astype(int)
     S["b_pop"], S["b_rur"], S["b_edu"] = q3(S.log_pop), q3(S.pct_rural), q3(S.pct_superior_cualquiera)
     key = S[["b_margin", "b_pov", "b_pop", "b_rur", "b_edu", "lang"]].astype(str).agg("|".join, axis=1)
@@ -142,25 +165,60 @@ def main():
     print(f"  within-set pairs: {len(P)}; divergent (gap > 2× noise): {(P.gap_over_noise > 2).sum()}")
 
     # ── 3. Within-set comparison of pre-specified factors ────────────────────
-    print("\nWithin matched sets (set fixed effects, WLS 1/noise², SE clustered by set):")
+    print(f"\nWithin matched sets (set fixed effects, WLS 1/noise², SE clustered by set; "
+          f"Bonferroni bar p < {0.05 / len(FACTORS):.4f}):")
+    # Check added after the first runs (not pre-specified): region isn't matched,
+    # so also test the shift minus its department's average shift (all districts
+    # in the dataset, unweighted), which removes department-wide trends.
+    tide = d.dropna(subset=["r2_shift_fp"]).groupby(d.ubigeo.str[:2]).r2_shift_fp.mean()
+    M["shift_adj"] = M.r2_shift_fp - M.ubigeo.str[:2].map(tide)
     res = []
     for f, desc in FACTORS:
         g = M.dropna(subset=[f])
         g = g[g.groupby("set_no")[f].transform("nunique") > 1]   # sets where the factor varies
         if g.set_no.nunique() < 5:
-            res.append((f, desc, np.nan, np.nan, np.nan, g.set_no.nunique(), np.nan))
+            res.append((f, desc, np.nan, np.nan, np.nan, g.set_no.nunique(), np.nan,
+                        np.nan, np.nan, np.nan, np.nan))
             continue
         sd_f = M[f].std()
-        r = smf.wls(f"r2_shift_fp ~ {f} + C(set_no)", g, weights=1 / g.noise_sd ** 2).fit(
-            cov_type="cluster", cov_kwds={"groups": g.set_no})
-        ru = smf.ols(f"r2_shift_fp ~ {f} + C(set_no)", g).fit(
-            cov_type="cluster", cov_kwds={"groups": g.set_no})
+        fits = []
+        for y in ("r2_shift_fp", "shift_adj"):
+            r = smf.wls(f"{y} ~ {f} + C(set_no)", g, weights=1 / g.noise_sd ** 2).fit(
+                cov_type="cluster", cov_kwds={"groups": g.set_no})
+            ru = smf.ols(f"{y} ~ {f} + C(set_no)", g).fit(
+                cov_type="cluster", cov_kwds={"groups": g.set_no})
+            fits.append((r, ru))
+        (r, ru), (ra, rua) = fits
         res.append((f, desc, r.params[f] * sd_f, r.pvalues[f], ru.params[f] * sd_f,
-                    g.set_no.nunique(), ru.pvalues[f]))
+                    g.set_no.nunique(), ru.pvalues[f],
+                    ra.params[f] * sd_f, ra.pvalues[f], rua.params[f] * sd_f, rua.pvalues[f]))
     R = pd.DataFrame(res, columns=["factor", "description", "pp_per_SD_wls", "p_wls",
-                                   "pp_per_SD_ols", "sets_used", "p_ols"])
+                                   "pp_per_SD_ols", "sets_used", "p_ols",
+                                   "pp_per_SD_adj_wls", "p_adj_wls", "pp_per_SD_adj_ols", "p_adj_ols"])
     print(R[["description", "pp_per_SD_wls", "p_wls", "pp_per_SD_ols", "p_ols", "sets_used"]]
           .round(3).to_string(index=False))
+    print("\nCheck (not pre-specified): shift minus its department's average shift:")
+    print(R[["description", "pp_per_SD_adj_wls", "p_adj_wls", "pp_per_SD_adj_ols", "p_adj_ols"]]
+          .round(3).to_string(index=False))
+
+    # Check added after the first runs: does the REINFO result rest on the
+    # few districts with the most registrations per person?
+    print("\nCheck (not pre-specified): REINFO per 1,000 without the top-k districts by REINFO per person:")
+    sd_r = M.reinfo_log.std()
+    for k in (0, 3, 10):
+        top = M.dropna(subset=["reinfo_log"]).nlargest(k, "reinfo_log")
+        g = M[~M.ubigeo.isin(top.ubigeo)].dropna(subset=["reinfo_log"])
+        g = g[g.groupby("set_no").reinfo_log.transform("nunique") > 1]
+        if g.set_no.nunique() < 5:
+            print(f"  k={k:2d}: too few sets"); continue
+        rw = smf.wls("r2_shift_fp ~ reinfo_log + C(set_no)", g, weights=1 / g.noise_sd ** 2).fit(
+            cov_type="cluster", cov_kwds={"groups": g.set_no})
+        ro = smf.ols("r2_shift_fp ~ reinfo_log + C(set_no)", g).fit(
+            cov_type="cluster", cov_kwds={"groups": g.set_no})
+        print(f"  k={k:2d}: sets {g.set_no.nunique():3d} | weighted {rw.params.reinfo_log * sd_r:+.2f} "
+              f"(p {rw.pvalues.reinfo_log:.4f}) | unweighted {ro.params.reinfo_log * sd_r:+.2f} "
+              f"(p {ro.pvalues.reinfo_log:.4f})"
+              + (f" | dropped: {', '.join(top._label)}" if k else ""))
 
     # ── 4. Robustness: nearest-neighbor pairs ────────────────────────────────
     Z = S[MATCH_VARS].astype(float)
@@ -190,9 +248,10 @@ def main():
         nres.append((desc, r.params["dx"] * S[f].std(), r.pvalues["dx"], int(ok.sum())))
     NR = pd.DataFrame(nres, columns=["description", "pp_per_SD", "p", "pairs_used"])
     print(NR.round(3).to_string(index=False))
+    R[["pp_per_SD_nn", "p_nn", "pairs_nn"]] = NR[["pp_per_SD", "p", "pairs_used"]].values
 
     # ── 5. Save ──────────────────────────────────────────────────────────────
-    tag = f"castillo{THRESHOLD:g}"
+    tag = TAG
     keep = (["ubigeo", "DEPARTAMENTO", "PROVINCIA", "DISTRITO", "set_no", "r2_shift_fp",
              "noise_sd", "r2_margin_2021", "r2_margin", "r2_pct_fujimori", "r2_total_valid",
              "r2_total_valid_21", "lang"] + MATCH_VARS[1:] + ["total_pop"]
