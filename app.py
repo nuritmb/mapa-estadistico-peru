@@ -277,6 +277,18 @@ LAND_REFORM_VARS = {
     "prop_ha_ths":              "Hectáreas redistribuidas (miles)",
 }
 
+REINFO_VARS = {
+    # REINFO (MINEM/INGEMMET): small-scale & artisanal miners in formalization,
+    # counted where the mining operation is declared (not where miners live).
+    # See scripts/build_reinfo_distrito.py.
+    "reinfo_n":           "Registros REINFO (total)",
+    "reinfo_per_1k":      "Registros REINFO por 1.000 hab.",
+    "reinfo_explotacion": "REINFO: explotación (extracción)",
+    "reinfo_beneficio":   "REINFO: beneficio (procesamiento)",
+    "reinfo_natural":     "REINFO: personas naturales",
+    "reinfo_juridica":    "REINFO: personas jurídicas",
+}
+
 CONFLICT_VARS = {
     "cvr_deaths":          "Muertes CVR (per cápita)",
     "cvr_events":          "Eventos violentos CVR",
@@ -406,6 +418,7 @@ STRINGS = {
     "census":               {"es": "Censo",                              "en": "Census"},
     "conflict":             {"es": "Conflicto armado",                   "en": "Armed conflict"},
     "land_reform":          {"es": "Reforma agraria",                    "en": "Land reform"},
+    "mining":               {"es": "Minería (REINFO)",                   "en": "Mining (REINFO)"},
     "layer_help":           {
         "es": "Alternativa al modo bivariado: muestra SOLO la capa de contexto.",
         "en": "Alternative to bivariate mode: shows ONLY the context layer.",
@@ -413,6 +426,7 @@ STRINGS = {
     "census_var":           {"es": "Variable censal",                    "en": "Census variable"},
     "conflict_var":         {"es": "Variable de conflicto",              "en": "Conflict variable"},
     "lr_var":               {"es": "Variable de reforma agraria",        "en": "Land reform variable"},
+    "reinfo_var":           {"es": "Variable de minería (REINFO)",       "en": "Mining variable (REINFO)"},
     "filter":               {"es": "🔍 Filtrar",                        "en": "🔍 Filter"},
     "department":           {"es": "Departamento",                       "en": "Department"},
     "all":                  {"es": "Todos",                              "en": "All"},
@@ -548,6 +562,18 @@ STRINGS = {
     "socioeco_context":     {"es": "**Contexto socioeconómico (Censo 2017)**",
                              "en": "**Socioeconomic context (Census 2017)**"},
     "conflict_panel":       {"es": "**Conflicto armado (CVR)**",         "en": "**Armed conflict (CVR)**"},
+    "reinfo_panel":         {"es": "**Minería en formalización (REINFO)**",
+                             "en": "**Mining in formalization (REINFO)**"},
+    "reinfo_n_label":       {"es": "Registros",                          "en": "Registrations"},
+    "reinfo_per1k_label":   {"es": "Por 1.000 hab.",                     "en": "Per 1,000 pop."},
+    "reinfo_split_label":   {"es": "Explotación / beneficio",            "en": "Extraction / processing"},
+    "reinfo_none":          {"es": "Sin registros REINFO vigentes.",     "en": "No active REINFO registrations."},
+    "reinfo_caption":       {
+        "es": ("REINFO: registros vigentes al {date}, contados donde se declara la operación "
+               "minera, no donde vive el minero. Fuente: INGEMMET / MINEM."),
+        "en": ("REINFO: active registrations as of {date}, counted where the mining operation "
+               "is declared, not where the miner lives. Source: INGEMMET / MINEM."),
+    },
     "cvr_deaths_label":     {"es": "Muertes CVR (per cápita)",           "en": "CVR deaths (per capita)"},
     "violent_events":       {"es": "Eventos violentos",                  "en": "Violent events"},
     "emergency_zone":       {"es": "Zona de emergencia 1990",            "en": "Emergency zone 1990"},
@@ -702,8 +728,8 @@ many variables contain zeros and log(0) is undefined. The "+1" fixes this.
 - The scatter cloud usually looks more "round" and the trend clearer.
 """,
     },
-    "x_var_label":          {"es": "Variable X (socioeconómica / conflicto / reforma agraria)",
-                             "en": "Variable X (socioeconomic / conflict / land reform)"},
+    "x_var_label":          {"es": "Variable X (socioeconómica / conflicto / reforma agraria / minería)",
+                             "en": "Variable X (socioeconomic / conflict / land reform / mining)"},
     "y_var_label":          {"es": "Variable Y (electoral)",             "en": "Variable Y (electoral)"},
     "color_by_label":       {"es": "Color por",                         "en": "Color by"},
     "winner_r2_opt":        {"es": "Ganador R2",                        "en": "Winner R2"},
@@ -996,6 +1022,14 @@ _LAND_REFORM_VARS_EN = {
     "LRpercap_calweighted_log": "Land reform per capita (log, calorie-weighted)",
     "prop_ha_ths":              "Hectares redistributed (thousands)",
 }
+_REINFO_VARS_EN = {
+    "reinfo_n":           "REINFO registrations (total)",
+    "reinfo_per_1k":      "REINFO registrations per 1,000 pop.",
+    "reinfo_explotacion": "REINFO: extraction (explotación)",
+    "reinfo_beneficio":   "REINFO: processing (beneficio)",
+    "reinfo_natural":     "REINFO: individuals",
+    "reinfo_juridica":    "REINFO: legal entities",
+}
 
 
 def t(key: str) -> str:
@@ -1015,8 +1049,9 @@ def _vlabels(es_dict: dict, en_dict: dict) -> dict:
 def census_labels() -> dict:    return _vlabels(CENSUS_VARS, _CENSUS_VARS_EN)
 def conflict_labels() -> dict:  return _vlabels(CONFLICT_VARS, _CONFLICT_VARS_EN)
 def lr_labels() -> dict:        return _vlabels(LAND_REFORM_VARS, _LAND_REFORM_VARS_EN)
+def reinfo_labels() -> dict:    return _vlabels(REINFO_VARS, _REINFO_VARS_EN)
 def all_context_labels() -> dict:
-    return {**census_labels(), **conflict_labels(), **lr_labels()}
+    return {**census_labels(), **conflict_labels(), **lr_labels(), **reinfo_labels()}
 
 _ELECTION_VARS_EN = {
     "r2_pct_castillo":  "Castillo 2nd round (%)",
@@ -1193,6 +1228,7 @@ def load_data():
     df = df.merge(conflict, on="ubigeo", how="left")
     if not lr.empty:
         df = df.merge(lr, on="ubigeo", how="left")
+    df = _merge_reinfo(df)
 
     # Legacy alias: earlier code references `imputed` assuming it means the
     # conflict flag. Keep it as a mirror of `conflict_imputed`.
@@ -1252,6 +1288,39 @@ def load_data():
         "provincia":    {"geojson": geojson_prov, "df": df_prov},
         "departamento": {"geojson": geojson_dep,  "df": df_dep},
     }, depts
+
+
+_REINFO_COUNTS = ["reinfo_n", "reinfo_explotacion", "reinfo_beneficio",
+                  "reinfo_natural", "reinfo_juridica"]
+
+
+@st.cache_data
+def reinfo_snapshot() -> str:
+    """Date of the REINFO snapshot in data/reinfo_distrito.csv, as DD/MM/YYYY."""
+    path = os.path.join(DATA_DIR, "reinfo_distrito.csv")
+    if not os.path.exists(path):
+        return "?"
+    d = pd.read_csv(path, usecols=["reinfo_snapshot"], nrows=1)["reinfo_snapshot"].iloc[0]
+    return pd.Timestamp(d).strftime("%d/%m/%Y")
+
+
+def _merge_reinfo(df: pd.DataFrame) -> pd.DataFrame:
+    """Attach REINFO counts (keyed by INEI ubigeo) and the per-1,000 rate.
+
+    The REINFO CSV has a row for every district in the INEI 2023 GeoJSON, and
+    every REINFO place name matched one of them, so an election district with
+    no REINFO row has no registrations: 0, not NaN.
+    """
+    path = os.path.join(DATA_DIR, "reinfo_distrito.csv")
+    if not os.path.exists(path):
+        return df
+    r = pd.read_csv(path, dtype={"ubigeo": str})[["ubigeo"] + _REINFO_COUNTS]
+    df = df.merge(r, on="ubigeo", how="left")
+    df[_REINFO_COUNTS] = df[_REINFO_COUNTS].fillna(0)
+    pop = pd.to_numeric(df["total_pop"], errors="coerce").replace(0, np.nan)
+    df["reinfo_per_1k"] = df["reinfo_n"] / pop * 1000
+    df.loc[df["reinfo_n"] == 0, "reinfo_per_1k"] = 0.0   # 0 even where 2017 pop is unknown
+    return df
 
 
 def _complete_crosswalk(elec: pd.DataFrame, reniec_to_inei: dict, geojson: dict) -> dict:
@@ -1386,6 +1455,7 @@ def load_data_2026():
     df = df.merge(conflict, on="ubigeo", how="left")
     if not lr.empty:
         df = df.merge(lr, on="ubigeo", how="left")
+    df = _merge_reinfo(df)
 
     if "conflict_imputed" in df.columns:
         df["imputed"] = df["conflict_imputed"]
@@ -1526,6 +1596,9 @@ _POP_WEIGHTED_COLS = [
 
 # Hectares redistributed is a raw count → SUM, not pop-weighted.
 _SUM_COLS_LR = ["prop_ha_ths"]
+# REINFO registrations are counts → SUM; reinfo_per_1k is recomputed after.
+_SUM_COLS_REINFO = ["reinfo_n", "reinfo_explotacion", "reinfo_beneficio",
+                    "reinfo_natural", "reinfo_juridica"]
 
 # 2026 R1 vote count columns (summed at province/dept level)
 _SUM_COLS_2026 = (
@@ -1590,7 +1663,7 @@ def aggregate_to_level(df: pd.DataFrame, level: str) -> pd.DataFrame:
             row["DISTRITO"]     = g["DEPARTAMENTO"].iloc[0]
 
         # ── Additive columns ──────────────────────────────────────────────────
-        all_sum_cols = (list(_SUM_COLS) + list(_SUM_COLS_LR)
+        all_sum_cols = (list(_SUM_COLS) + list(_SUM_COLS_LR) + list(_SUM_COLS_REINFO)
                         + list(_SUM_COLS_2026) + list(_SUM_COLS_BLOCS))
         for col in all_sum_cols:
             if col in g.columns:
@@ -1619,6 +1692,9 @@ def aggregate_to_level(df: pd.DataFrame, level: str) -> pd.DataFrame:
     out = pd.DataFrame(rows)
 
     # ── Recompute derived percentages from summed raw counts ─────────────────
+    if "reinfo_n" in out.columns and "total_pop" in out.columns:
+        out["reinfo_per_1k"] = out["reinfo_n"] / out["total_pop"].replace(0, np.nan) * 1000
+
     # R1 percentages (2021 candidates)
     if "r1_total_valid" in out.columns:
         denom = out["r1_total_valid"].replace(0, np.nan)
@@ -1710,16 +1786,23 @@ def compute_bivariate_classes(df: pd.DataFrame, primary_col: str, secondary_col:
 
     def _bin_and_edges(vals, mode):
         """Return (bin_labels 0/1/2, (lo_edge, hi_edge))."""
-        if mode == "quantile":
-            # qcut on ranks for robust terciles even with ties
-            try:
-                bins = pd.qcut(vals.rank(method="first"),
-                               q=3, labels=[0, 1, 2])
-                lo_edge = float(np.nanpercentile(vals, 100 / 3))
-                hi_edge = float(np.nanpercentile(vals, 200 / 3))
+        if mode == "quantile" and vals.notna().any():
+            # Cut by value at the tercile edges, so equal values always share a
+            # bin and the edges shown in the legend are the real cutoffs.
+            # (Cutting on row rank split ties arbitrarily: with ~half the
+            # districts at 0 REINFO registrations, zeros landed in Low and Mid.)
+            lo_edge = float(np.nanpercentile(vals, 100 / 3))
+            hi_edge = float(np.nanpercentile(vals, 200 / 3))
+            if hi_edge <= lo_edge:
+                # Over a third of values tie at lo_edge (zero-inflated counts):
+                # Low = the tied mass, then split what's above it at its median.
+                above = vals[vals > lo_edge]
+                hi_edge = float(above.median()) if not above.empty else lo_edge
+            if hi_edge > lo_edge:
+                bins = pd.cut(vals, bins=[-np.inf, lo_edge, hi_edge, np.inf],
+                              labels=[0, 1, 2])
                 return bins, (lo_edge, hi_edge)
-            except ValueError:
-                mode = "equal_width"
+            mode = "equal_width"
         # equal_width fallback OR user-chosen
         vmin, vmax = float(np.nanmin(vals)), float(np.nanmax(vals))
         lo_edge = vmin + (vmax - vmin) / 3
@@ -1799,14 +1882,14 @@ def build_bivariate_legend(primary_label: str, secondary_label: str,
         p_lo, p_hi = edges["primary"]
         s_lo, s_hi = edges["secondary"]
         y_ticks = [
-            f"<{_format_edge(p_lo)}",
+            f"≤{_format_edge(p_lo)}",
             f"{_format_edge(p_lo)}–{_format_edge(p_hi)}",
-            f"≥{_format_edge(p_hi)}",
+            f">{_format_edge(p_hi)}",
         ]
         x_ticks = [
-            f"<{_format_edge(s_lo)}",
+            f"≤{_format_edge(s_lo)}",
             f"{_format_edge(s_lo)}–{_format_edge(s_hi)}",
-            f"≥{_format_edge(s_hi)}",
+            f">{_format_edge(s_hi)}",
         ]
         bottom_margin = 70
     else:
@@ -2276,6 +2359,20 @@ def show_district_detail(row: pd.Series, level_key: str = "distrito",
         c3.metric(t("emergency_zone"), t("yes") if row.get("emergency_zone_1990", 0) == 1 else "No")
         if row.get("imputed", False):
             st.caption(t("conflict_imputed_cap").format(n=int(row.get("n_parents", 1))))
+
+    # ── Mining (REINFO) ──
+    if not pd.isna(row.get("reinfo_n", np.nan)):
+        st.markdown(t("reinfo_panel"))
+        if row["reinfo_n"] == 0:
+            st.caption(t("reinfo_none"))
+        else:
+            c1, c2, c3 = st.columns(3)
+            c1.metric(t("reinfo_n_label"), f"{int(row['reinfo_n']):,}")
+            per1k = row.get("reinfo_per_1k", np.nan)
+            c2.metric(t("reinfo_per1k_label"), "—" if pd.isna(per1k) else f"{per1k:.1f}")
+            c3.metric(t("reinfo_split_label"),
+                      f"{int(row['reinfo_explotacion']):,} / {int(row['reinfo_beneficio']):,}")
+        st.caption(t("reinfo_caption").format(date=reinfo_snapshot()))
 
 
 # ─── Scatter / correlation tab ────────────────────────────────────────────────
@@ -3163,13 +3260,14 @@ def main():
         st.subheader(t("single_layer"))
         layer_type = st.radio(
             t("dataset"),
-            [t("none"), t("census"), t("conflict"), t("land_reform")],
+            [t("none"), t("census"), t("conflict"), t("land_reform"), t("mining")],
             key="layer_type",
             help=t("layer_help"),
         )
         overlay_col = None
         overlay_label = None
         _cl = census_labels(); _cfl = conflict_labels(); _lrl = lr_labels()
+        _rfl = reinfo_labels()
         if layer_type == t("census"):
             overlay_col = st.selectbox(t("census_var"),
                                        options=list(_cl.keys()),
@@ -3188,6 +3286,12 @@ def main():
                                        format_func=lambda k: _lrl[k],
                                        key="lr_var")
             overlay_label = _lrl[overlay_col]
+        elif layer_type == t("mining"):
+            overlay_col = st.selectbox(t("reinfo_var"),
+                                       options=list(_rfl.keys()),
+                                       format_func=lambda k: _rfl[k],
+                                       key="reinfo_var")
+            overlay_label = _rfl[overlay_col]
 
         st.divider()
         st.subheader(t("filter"))
@@ -3259,6 +3363,12 @@ def main():
         color_label = overlay_label
         colorscale = "YlOrRd"
         range_color = None
+        if overlay_col in REINFO_VARS and overlay_col in plot_df.columns:
+            # Heavily right-skewed (half the districts are 0, max ~1,000):
+            # cap the scale at the 97th percentile so the rest isn't all pale.
+            cap = float(plot_df[overlay_col].quantile(0.97))
+            if cap > 0:
+                range_color = [0, cap]
         categorical = False
         color_map = None
         map_title = f"{t('single_layer')}: {overlay_label}"
@@ -3503,6 +3613,9 @@ def main():
             )
 
 
+        if color_col in REINFO_VARS or (bivariate_on and bivariate_sec_col in REINFO_VARS):
+            st.caption(t("reinfo_caption").format(date=reinfo_snapshot()))
+
         if bivariate_on and bivariate_sec_col:
             map_col, legend_col = st.columns([4, 1])
             with map_col:
@@ -3525,20 +3638,20 @@ def main():
                 p_lo, p_hi = bv_edges["primary"]
                 s_lo, s_hi = bv_edges["secondary"]
                 binning_tag = (
-                    "cuantiles (≈1/3 de los distritos en cada clase)"
+                    "cuantiles (≈1/3 de los distritos en cada clase, salvo empates)"
                     if bivariate_binning == "quantile"
                     else "ancho igual en el rango numérico"
                 )
                 st.caption(
                     f"**Umbrales ({binning_tag}):**  \n"
                     f"• *{bivariate_primary_label}* — "
-                    f"Bajo < {_format_edge(p_lo)} · "
+                    f"Bajo ≤ {_format_edge(p_lo)} · "
                     f"Medio {_format_edge(p_lo)}–{_format_edge(p_hi)} · "
-                    f"Alto ≥ {_format_edge(p_hi)}  \n"
+                    f"Alto > {_format_edge(p_hi)}  \n"
                     f"• *{bivariate_sec_label}* — "
-                    f"Bajo < {_format_edge(s_lo)} · "
+                    f"Bajo ≤ {_format_edge(s_lo)} · "
                     f"Medio {_format_edge(s_lo)}–{_format_edge(s_hi)} · "
-                    f"Alto ≥ {_format_edge(s_hi)}  \n\n"
+                    f"Alto > {_format_edge(s_hi)}  \n\n"
                     "Los distritos con ambos valores altos aparecen en la esquina "
                     "superior-derecha del mapa (azul oscuro); con ambos bajos, en la "
                     "inferior-izquierda (gris claro)."
@@ -3588,14 +3701,15 @@ def main():
         st.markdown(f"### {t('data_title').format(unit=unit_plural_data)}")
 
         # Column selector
-        _g_r2  = {"es": "Electoral 2ª vuelta", "en": "Electoral 2nd round"}[t("lang") if "lang" in STRINGS else "es"]
+        _g_r2  = {"es": "Electoral 2ª vuelta", "en": "Electoral 2nd round"}[st.session_state.get("lang","es")]
         _g_r1  = {"es": "Electoral 1ª vuelta", "en": "Electoral 1st round"}[st.session_state.get("lang","es")]
         _g_cen = {"es": "Censo",               "en": "Census"}[st.session_state.get("lang","es")]
         _g_con = {"es": "Conflicto",           "en": "Conflict"}[st.session_state.get("lang","es")]
+        _g_min = {"es": "Minería (REINFO)",    "en": "Mining (REINFO)"}[st.session_state.get("lang","es")]
 
         col_groups = st.multiselect(
             t("col_groups"),
-            [_g_r2, _g_r1, _g_cen, _g_con],
+            [_g_r2, _g_r1, _g_cen, _g_con, _g_min],
             default=[_g_r2],
         )
 
@@ -3609,6 +3723,8 @@ def main():
             show_cols += [c for c in CENSUS_VARS if c in df.columns]
         if _g_con in col_groups:
             show_cols += [c for c in CONFLICT_VARS if c in df.columns] + ["imputed"]
+        if _g_min in col_groups:
+            show_cols += [c for c in REINFO_VARS if c in df.columns]
 
         show_cols = [c for c in show_cols if c in plot_df.columns]  # safety check
         show_cols = list(dict.fromkeys(show_cols))  # deduplicate, preserve order

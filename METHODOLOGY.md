@@ -125,6 +125,22 @@ Imputation uses point-in-polygon against `districts_1975_remake.shp` — see `sc
 
 Key columns: `landredist_pc`, `landredist_pcprivate`, `landdist_uncult_pc`, `D_LRSurfaceArea50th`, `LRpercap_calweighted_log`, `prop_ha_ths`.
 
+### 3g. Mining formalization register (REINFO)
+
+`data/reinfo_distrito.csv`: registrations in REINFO (*Registro Integral de Formalización Minera*), MINEM's register of small-scale and artisanal miners going through formalization, counted by district.
+
+Built by `scripts/build_reinfo_distrito.py`. Source: INGEMMET's public map service, which republishes MINEM's register: `https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_REINFO/MapServer/0` (one point per registration). Snapshot: **22,599 active registrations, all dated 2026-11-06** (the `reinfo_snapshot` column). The register changes as MINEM suspends or excludes registrations, so re-running the script gives a newer snapshot.
+
+**What the location means.** Each registration is placed where the **mining operation is declared** (department / province / district fields of the register), **not where the miner lives or votes**. The app says so in a caption wherever a REINFO variable is shown.
+
+**Privacy.** The source layer also lists miners' names and RUCs. The script never requests them: it asks the server only for counts grouped by place × activity type × person type.
+
+**Matching.** REINFO's place names are matched to the INEI 2023 district layer (`peru_distritos.geojson`) on normalized (department, province, district) names. REINFO stores Ñ as a literal `?` (e.g. `OCO?A`), which the normalizer reads as N. With that, **all 22,599 registrations match on the full name triple**; department totals and the type splits equal REINFO's own. The script keeps a fallback (point-in-polygon on the declared coordinates) for names that stop matching in future snapshots; it reports how many it used.
+
+Columns (all districts in the GeoJSON; 0 where none): `reinfo_n`, `reinfo_explotacion` (extraction, 18,842), `reinfo_beneficio` (ore processing, 3,757), `reinfo_natural` (individuals, 10,915), `reinfo_juridica` (legal entities, 11,684).
+
+In the app (`_merge_reinfo()`): merged on INEI ubigeo; districts without a REINFO row get 0. `reinfo_per_1k` = `reinfo_n` / 2017 census population × 1,000 (0 where there are no registrations, NaN otherwise if population is unknown). Exposed as the "Minería (REINFO)" dataset: single layer, bivariate secondary, Correlación X, Realineamiento X, detail panel and Datos. The single-layer color scale is capped at the 97th percentile because the counts are extremely skewed (median district 1, max 972).
+
 ---
 
 ## 4. Aggregation methodology
@@ -140,6 +156,9 @@ Key columns: `landredist_pc`, `landredist_pcprivate`, `landdist_uncult_pc`, `D_L
 | **POP-WEIGHTED MEAN** | Rates (poverty %, IDH, altitude, etc.) | Province % poor = Σ(district_poor_people) / Σ(district_pop) |
 
 Land-reform hectares (`prop_ha_ths`) use SUM (additive count, not rate).
+REINFO registration counts use SUM; `reinfo_per_1k` is RECOMPUTED from summed counts and summed population.
+
+**Bivariate terciles** (`compute_bivariate_classes`, "Cuantiles" mode) cut by value at the 33rd/67th percentiles, so tied values share a class and the legend's cutoffs (≤ lo · lo–hi · > hi) are exact. When over a third of units tie at the low edge (zero-inflated counts such as REINFO), Low is that tied mass and the rest is split at its median. Classes are then unequal in size. Until 2026-12-11 this split ties by row order instead.
 
 ---
 
@@ -174,6 +193,10 @@ python scripts/build_election_2026_r1_distrito.py
 
 # 7. Build 2026 R2 (runoff) election CSV from ONPE scraper
 python scripts/build_election_2026_r2_distrito.py
+
+# 8. REINFO counts by district (needs `requests`, `truststore`: INGEMMET's
+#    server omits its intermediate certificate; truststore verifies via the OS)
+python scripts/build_reinfo_distrito.py
 ```
 
 ---
